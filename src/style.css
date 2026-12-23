@@ -23,7 +23,7 @@ body.cb .t i{font-size:.4em;margin-top:.04em}body.cb .t:not(.tj) b{font-size:.56
 @keyframes pulse{50%{transform:translateY(-.08em)}}
 /* ---------- tele ---------- */
 .menu{height:100vh;display:flex;flex-direction:column;padding:2vh 3vw;font-size:clamp(13px,1.25vw,26px);background:radial-gradient(ellipse at 50% 0,#17695e,var(--felt2) 70%)}
-.menu header{text-align:center}
+.menu header{text-align:center}.menu .off{font-size:.8em;opacity:.7}
 .menu h1{font-size:3.6em;font-weight:900;letter-spacing:.02em;color:var(--gold);text-shadow:0 .06em 0 #8a6a00,0 .12em .2em #0008}
 .menu .cols{flex:1;min-height:0;display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:1.5vw;margin:2vh 0}
 .menu section{background:#0000003a;border-radius:18px;padding:1em;overflow:auto}

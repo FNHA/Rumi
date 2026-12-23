@@ -141,12 +141,13 @@ function qrSVG(text){const q=window.qrcode(0,'M');q.addData(text);q.make();const
 function joinBox(){
   if(ART)return '<div class="qrbox"><h2>📱 Jugar con móviles</h2><p>En este artefacto de Claude los móviles no pueden conectarse. Para jugar con vuestros móviles abre la web:</p><p class="url"><a href="'+window.__WEB+'" target="_blank" rel="noopener">'+window.__WEB+'</a></p><p>Aquí puedes jugar contra bots o por turnos en esta misma pantalla.</p></div>';
   if(!net)return '<div class="qrbox"><p>Este navegador no permite conectar móviles (hace falta https).</p></div>';
+  if(navigator.onLine===false)return '<div class="qrbox"><h2>✈️ Sin conexión</h2><p>Puedes jugar contra bots o pasándoos este teléfono. Para que entren otros móviles hace falta internet.</p></div>';
   const up=net.links().filter(Boolean).length;
   return '<div class="qrbox"><h2>📱 Escanea para entrar</h2>'+qrSVG(joinURL())+'<p class="st">'+(up?'🟢 Conexión lista ('+up+' de '+window.Net.BROKERS.length+' servidores)':'⚪ Conectando…')+'</p></div>';
 }
 function renderMenu(){
   const sv=loadSave();
-  const h='<div class="menu"><header><h1><span>Rumi</span></h1><p>La tele es la mesa. Tu móvil, tu atril.</p></header><div class="cols">'+
+  const h='<div class="menu"><header><h1><span>Rumi</span></h1><p>La tele es la mesa. Tu móvil, tu atril.</p>'+(window.__offline?'<p class="off">✅ Guardado: se puede jugar sin conexión</p>':'')+'</header><div class="cols">'+
   '<section><h2>Jugadores <small>'+seats.length+' de 8</small></h2><ul class="seats">'+(seatRows()||'<li class="empty">Escanead el QR o añadid bots</li>')+'</ul>'+
     '<div class="addrow"><button data-a="bot" data-v="facil">+ Bot fácil</button><button data-a="bot" data-v="medio">+ Bot medio</button><button data-a="bot" data-v="dificil">+ Bot difícil</button><button data-a="local">+ Jugar en esta pantalla</button></div>'+
     (seats.length>4?'<p class="note">Con más de 4 jugadores se usan dos juegos de fichas.</p>':'')+'</section>'+
@@ -305,5 +306,5 @@ function init(){
 }
 /* momento tranquilo para recargar una versión nueva: sin acciones a medias */
 const calm=()=>!G||G.phase==='over'||G.phase==='roundEnd'||(G.phase==='turn'&&!G.draft.dirty&&!modal&&!localPad&&Date.now()>hl.until-4000);
-window.TV={init,calm,save,resume,hasSave:()=>!!loadSave(),active:()=>!!G,toast};
+window.TV={refresh:()=>render(),init,calm,save,resume,hasSave:()=>!!loadSave(),active:()=>!!G,toast};
 })();

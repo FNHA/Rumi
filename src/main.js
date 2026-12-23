@@ -24,6 +24,13 @@ if(/[?&]diag/.test(location.search)){
   const d=document.createElement('div');d.id='diag';document.body.appendChild(d);let n=0,t=performance.now(),worst=0,last=t;
   const f=now=>{n++;worst=Math.max(worst,now-last);last=now;if(now-t>1000){d.textContent=Math.round(n*1000/(now-t))+' fps · peor fotograma '+Math.round(worst)+' ms · '+innerWidth+'×'+innerHeight+' @'+devicePixelRatio+' · v'+(window.__BUILD||'?');n=0;t=now;worst=0;}requestAnimationFrame(f);};requestAnimationFrame(f);
 }
+/* ---------- sin conexión ---------- */
+if(window.__BUILD&&!window.__ARTIFACT&&'serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+  navigator.serviceWorker.ready.then(()=>{window.__offline=true;if(window.TV&&!pad&&!net)window.TV.refresh();});
+}
+addEventListener('online',()=>{if(window.TV&&!pad&&!net)window.TV.refresh();});
+addEventListener('offline',()=>{if(window.TV&&!pad&&!net)window.TV.refresh();});
 /* ---------- actualización automática ---------- */
 const B=window.__BUILD;
 if(B&&!window.__ARTIFACT&&/^https?:/.test(location.protocol)){

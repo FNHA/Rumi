@@ -7,3 +7,7 @@ Web: https://fnha.github.io/Rumi/
 - `src/` código · `python3 build.py` compila la web (`index.html`, `a/`, `version.json`) y el artefacto (`dist/`)
 - `npm test` reglas y partidas completas · `python3 test/e2e.py` tele y móviles con MQTT local
 - Sonidos: SFX Kit de Wyzowl (CC0). QR: qrcode-generator de Kazuhiko Arase (MIT).
+
+## Sin conexión
+Abre la web una vez con internet y queda guardada (service worker). Sin red se puede jugar contra bots o en la misma pantalla. Para que entren otros móviles hace falta internet.
+En iPhone: Safari, Compartir, "Añadir a pantalla de inicio", y abrir ese icono una vez con internet.

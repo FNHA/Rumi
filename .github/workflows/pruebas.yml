@@ -2,7 +2,7 @@ name: pruebas
 on:
   workflow_dispatch:
   push:
-    paths: ['src/**', 'index.html', 'ci/**', 'test/**', '.github/workflows/pruebas.yml']
+    paths: ['src/**', 'index.html', 'sw.js', 'iconos/**', 'ci/**', 'test/**', '.github/workflows/pruebas.yml']
 permissions:
   contents: read
 jobs:
@@ -22,5 +22,7 @@ jobs:
         run: python3 test/e2e.py
       - name: Un móvil haciendo de mesa
         run: python3 test/movil.py
+      - name: Sin conexión
+        run: python3 test/sinred.py
       - name: En directo contra los servidores públicos
         run: python3 ci/live.py
