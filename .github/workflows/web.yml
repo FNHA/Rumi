@@ -1,0 +1,19 @@
+name: web
+on:
+  workflow_dispatch:
+  push:
+    paths: ['ci/live.py', '.github/workflows/web.yml']
+permissions:
+  contents: read
+jobs:
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install playwright==1.55.0 && python3 -m playwright install --with-deps chromium
+      - name: Partida real en la web publicada
+        run: python3 ci/live.py https://fnha.github.io/Rumi/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: capturas-web, path: 'web-*.png'}

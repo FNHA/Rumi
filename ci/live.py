@@ -2,7 +2,7 @@
 import asyncio, subprocess, sys, pathlib, json
 from playwright.async_api import async_playwright
 R = pathlib.Path(__file__).parent.parent
-URL = 'http://localhost:8765/'
+URL = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8765/'
 BROKERS = ['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt','wss://broker-cn.emqx.io:8084/mqtt']
 
 async def one(br, brokers):
@@ -19,6 +19,10 @@ async def one(br, brokers):
         i = await tv.evaluate('__test.state().turn'); no = await tv.evaluate('__test.state().turnNo')
         await phones[i].locator('[data-p="draw"]:not([disabled])').tap(timeout=20000)
         await tv.wait_for_function('__test.state().turnNo>%d' % no, timeout=20000)
+    assert await tv.evaluate('__test.state().players.every(p=>p.rack.filter(x=>x!==null).length===20)'), 'fichas tras 12 robos'
+    await tv.screenshot(path=R/'web-tele.png'); await phones[0].screenshot(path=R/'web-movil.png')
+    bad = await tv.evaluate('''async()=>{const r=[];for(const u of Object.values(window.__SFX)){const x=await fetch(u);if(!x.ok)r.push(u)}const v=await(await fetch('version.json')).json();if(v.v!==window.__BUILD)r.push('version '+v.v+' / '+window.__BUILD);return r}''')
+    assert not bad, bad
     await tv.context.close()
     for p in phones: await p.context.close()
 
