@@ -1,4 +1,4 @@
-/* Bots de Fichazo. Solo ven la mesa y su propio atril: nunca el pozo ni los atriles ajenos. */
+/* Bots de Rumi. Solo ven la mesa y su propio atril: nunca el pozo ni los atriles ajenos. */
 (function(root){
 'use strict';
 const E=root.Engine||require('./engine.js');

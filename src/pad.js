@@ -8,7 +8,7 @@ const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localSto
 function create(el,send,local){
   el.innerHTML='<div class="pad"><header></header><div class="mesa"><div class="sets"></div></div><div class="msg"></div><div class="atril"></div><div class="bar"></div><div class="pop"></div></div>';
   const root=el.firstChild,head=$('header',root),mesa=$('.mesa',root),setsEl=$('.sets',root),msg=$('.msg',root),atril=$('.atril',root),bar=$('.bar',root),pop=$('.pop',root);
-  let V=null,draft=null,turnNo=null,seq=Date.now(),sel=new Set(),popup=null,drag=null,pending=false,zoom=+(store('fichazo-zoom')||1),t0=0,endSent=null,flash=null,cb=store('fichazo-cb')==='1',lastErr=0;
+  let V=null,draft=null,turnNo=null,seq=Date.now(),sel=new Set(),popup=null,drag=null,pending=false,zoom=+(store('rumi-zoom')||1),t0=0,endSent=null,flash=null,cb=store('rumi-cb')==='1',lastErr=0;
   const mine=()=>V&&V.phase==='turn'&&V.turn===V.seat;
   const api={seat:null,busy:()=>!!drag,myTurn:()=>mine(),
     update(v){
@@ -42,14 +42,14 @@ function create(el,send,local){
     renderMesa();renderAtril();renderBar();renderMsg();renderPop();clock();
   }
   function renderLobby(){
-    setHTML(head,'<div class="who"><b>Fichazo</b><span>Conectado a la tele</span></div>');
+    setHTML(head,'<div class="who"><b>Rumi</b><span>Conectado a la tele</span></div>');
     const i=V.seat,colors=V.phase==='lobby'&&i>=0?'<div class="colors">'+COLORS.map((c,k)=>'<button style="background:'+c[1]+'" class="'+(V.seats[i].color===k?'on':'')+'" data-p="color" data-c="'+k+'" aria-label="'+c[0]+'"></button>').join('')+'</div>':'';
     const list=(V.phase==='lobby'?V.seats:V.players)||[];
     const free=list.map((s,k)=>s.free?'<button class="big" data-p="claim" data-i="'+k+'">Soy <b style="color:'+COLORS[s.color][1]+'">'+esc(s.name)+'</b></button>':'').join('');
     let h;
     if(V.phase==='paused')h='<div class="box"><h2>La tele está en el menú</h2><p>Pulsa «↩ Continuar» en la tele para seguir la partida. Tu sitio está guardado.</p></div>';
     else if(i>=0)h='<div class="box"><h2 style="color:'+COLORS[V.seats[i].color][1]+'">¡Dentro, '+esc(V.seats[i].name)+'!</h2><p>Elige tu color. Cuando la tele pulse «Empezar» aquí aparecerá tu atril.</p>'+colors+'<input maxlength="12" placeholder="Cambiar nombre" enterkeyhint="done"><button class="big" data-p="rename">Guardar nombre</button><button class="link" data-p="leave">Salir de la partida</button></div>';
-    else if(V.phase==='lobby')h='<div class="box"><h2>¿Cómo te llamas?</h2><input maxlength="12" placeholder="Tu nombre" value="'+esc(store('fichazo-nombre')||'')+'" enterkeyhint="go"><button class="big pri" data-p="join">Entrar</button>'+(free?'<p>O recupera tu sitio:</p>'+free:'')+(V.seats.length>=8?'<p>La mesa está completa (8).</p>':'')+'</div>';
+    else if(V.phase==='lobby')h='<div class="box"><h2>¿Cómo te llamas?</h2><input maxlength="12" placeholder="Tu nombre" value="'+esc(store('rumi-nombre')||'')+'" enterkeyhint="go"><button class="big pri" data-p="join">Entrar</button>'+(free?'<p>O recupera tu sitio:</p>'+free:'')+(V.seats.length>=8?'<p>La mesa está completa (8).</p>':'')+'</div>';
     else h='<div class="box"><h2>Partida en marcha</h2>'+(free?'<p>Elige tu sitio para seguir:</p>'+free:'<p>No hay sitios libres. Si eras tú, espera unos segundos y aparecerá tu nombre.</p>')+'</div>';
     setHTML(setsEl,h);
     setHTML(atril,'');setHTML(bar,'');msg.textContent='';setHTML(pop,'');
@@ -155,8 +155,8 @@ function create(el,send,local){
       return;
     }
     if(b.disabled)return;const p=b.dataset.p;S.unlock();
-    if(p==='join'){const i=$('input',setsEl),n=(i&&i.value||'').trim();if(!n){i&&i.focus();return;}store('fichazo-nombre',n);send({k:'join',name:n});}
-    else if(p==='rename'){const i=$('input',setsEl);if(i&&i.value.trim()){store('fichazo-nombre',i.value.trim());send({k:'join',name:i.value.trim()});i.value='';}}
+    if(p==='join'){const i=$('input',setsEl),n=(i&&i.value||'').trim();if(!n){i&&i.focus();return;}store('rumi-nombre',n);send({k:'join',name:n});}
+    else if(p==='rename'){const i=$('input',setsEl);if(i&&i.value.trim()){store('rumi-nombre',i.value.trim());send({k:'join',name:i.value.trim()});i.value='';}}
     else if(p==='leave')send({k:'leave'});
     else if(p==='claim')send({k:'claim',seat:+b.dataset.i});
     else if(p==='color')send({k:'color',c:+b.dataset.c});
@@ -173,7 +173,7 @@ function create(el,send,local){
     else if(p==='close'){popup=null;renderPop();}
     else if(p==='send'){send({k:'emoji',e:b.dataset.e});popup=null;renderPop();}
     else if(p==='snd'){S.on=!S.on;render();}
-    else if(p==='cb'){cb=!cb;store('fichazo-cb',cb?'1':'0');render();}
+    else if(p==='cb'){cb=!cb;store('rumi-cb',cb?'1':'0');render();}
   });
   root.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.tagName==='INPUT'){const b=$('[data-p="join"],[data-p="rename"]',setsEl);b&&b.click();}});
   root.addEventListener('pointerdown',ev=>{
@@ -216,7 +216,7 @@ function create(el,send,local){
   addEventListener('pointermove',onMove,{passive:false});addEventListener('pointerup',onUp);addEventListener('pointercancel',onUp);
   /* ampliar la mesa con dos dedos */
   let pinch=null;const dist=e=>Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
-  const setZoom=z=>{zoom=Math.max(.7,Math.min(1.8,z));store('fichazo-zoom',zoom);setsEl.style.setProperty('--tw',Math.round(34*zoom)+'px');};
+  const setZoom=z=>{zoom=Math.max(.7,Math.min(1.8,z));store('rumi-zoom',zoom);setsEl.style.setProperty('--tw',Math.round(34*zoom)+'px');};
   mesa.addEventListener('touchstart',e=>{if(e.touches.length===2)pinch={d:dist(e),z:zoom};},{passive:true});
   mesa.addEventListener('touchmove',e=>{if(pinch&&e.touches.length===2){e.preventDefault();setZoom(pinch.z*dist(e)/pinch.d);}},{passive:false});
   mesa.addEventListener('touchend',()=>{pinch=null;},{passive:true});

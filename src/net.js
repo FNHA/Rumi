@@ -34,8 +34,8 @@ async function unseal(key,u){try{const pt=await crypto.subtle.decrypt({name:'AES
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
 function sess(k,v){try{if(v===undefined)return sessionStorage.getItem(k);sessionStorage.setItem(k,v);}catch(e){return null;}}
 /* sala estable: una recarga de la tele no desconecta a nadie */
-function room(renew){let r=store('fichazo-sala');if(renew||!r||!r.id||!r.k){const k=new Uint8Array(16);crypto.getRandomValues(k);r={id:rndId(10),k:B64U.enc(k)};store('fichazo-sala',r);}return r;}
-const base=id=>'fichazo/v1/'+id;
+function room(renew){let r=store('rumi-sala');if(renew||!r||!r.id||!r.k){const k=new Uint8Array(16);crypto.getRandomValues(k);r={id:rndId(10),k:B64U.enc(k)};store('rumi-sala',r);}return r;}
+const base=id=>'rumi/v1/'+id;
 
 /* Tele: recibe órdenes de los móviles y les manda su vista */
 function host(onCmd,onState){
@@ -55,7 +55,7 @@ function host(onCmd,onState){
 /* Móvil */
 function phone(hash,onView,onState){
   const [id,k]=hash.split('.'),links=[];let key=null,cur=-1,newest=0,u=Date.now()%1e9,lastTv=0,chain=Promise.resolve();
-  let pid=sess('fichazo-pid');if(!pid){pid=rndId(12);sess('fichazo-pid',pid);}
+  let pid=sess('rumi-pid');if(!pid){pid=rndId(12);sess('rumi-pid',pid);}
   const api={pid,quiet:()=>Date.now()-(lastTv||t0),ok:()=>links.some(l=>l.ok()),
     send(c){if(!key)return;const msg={pid,u:++u,c};chain=chain.then(()=>seal(key,msg)).then(x=>{const t=cur>=0&&links[cur].ok()?[links[cur]]:links.filter(l=>l.ok());t.forEach(l=>l.send(base(id)+'/tv',x));}).catch(()=>{});}};
   const t0=Date.now();

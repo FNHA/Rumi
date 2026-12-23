@@ -1,4 +1,4 @@
-/* Motor de reglas de Fichazo. Sin DOM: se usa en la tele, en el móvil, en el hilo de los bots y en las pruebas. */
+/* Motor de reglas de Rumi. Sin DOM: se usa en la tele, en el móvil, en el hilo de los bots y en las pruebas. */
 (function(root){
 'use strict';
 const COLOR_NAMES=['rojo','azul','naranja','negro'];

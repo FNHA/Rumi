@@ -1,6 +1,6 @@
 /* La página completa en jsdom: partidas de 2 a 8 bots con y sin temporizador, y atril local */
 const {JSDOM,VirtualConsole}=require('jsdom'),fs=require('fs'),path=require('path'),E=require('../src/engine.js');
-const html=fs.readFileSync(path.join(__dirname,'../dist/fichazo-artefacto.html'),'utf8');
+const html=fs.readFileSync(path.join(__dirname,'../dist/rumi-artefacto.html'),'utf8');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function boot(){
   const errors=[],vc=new VirtualConsole();vc.on('jsdomError',e=>{if(!/Not implemented/.test(e.message))errors.push(e.message+' '+(e.detail&&e.detail.stack));});vc.on('error',e=>errors.push(String(e)));
@@ -25,7 +25,7 @@ async function local(){
   let done=0;const t0=Date.now();
   while(done<4&&Date.now()-t0<30000){const b=doc.querySelector('#local [data-p="draw"]:not([disabled])');if(b){b.click();done++;}await sleep(30);}
   if(done<4)throw new Error('el atril local no juega: '+done);
-  T.save();const G=JSON.parse(w.localStorage.getItem('fichazo-partida'));if(!G.G)throw new Error('sin guardado');
+  T.save();const G=JSON.parse(w.localStorage.getItem('rumi-partida'));if(!G.G)throw new Error('sin guardado');
   if(errors.length)throw new Error(errors[0]);w.close();return 'ok';
 }
 (async()=>{

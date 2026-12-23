@@ -5,13 +5,13 @@ const E=window.Engine,{COLORS,esc,tileHTML,mmss,rulesHTML,LEVELS,$,setHTML}=wind
 const ART=!!window.__ARTIFACT;
 const BOTN=['Robo','Chispa','Tuerca','Pixel','Turbo','Nube','Cobre','Lupa'];
 const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}};
-const prefs=Object.assign({sound:true,music:false,cb:false},store('fichazo-prefs')||{});
+const prefs=Object.assign({sound:true,music:false,cb:false},store('rumi-prefs')||{});
 let G=null,seats=[],opts={timer:0,minMeld:30,rounds:1},net=null,modal=null,localSeat=null,localPad=null,localShown=null;
 let lastDraft={},draftSeq={},errs={},hl={ids:new Set(),until:0,color:''},botBusy=-1,orderT=null,worker=null,wjobs={},wid=0;
 
 /* ---------- guardado ---------- */
-function save(){if(!G)return;store('fichazo-partida',{G,seats,opts,elapsed:Date.now()-(G.turnStart||Date.now()),t:Date.now()});}
-function loadSave(){const s=store('fichazo-partida');return s&&s.G&&s.G.v===1&&s.G.phase!=='over'?s:null;}
+function save(){if(!G)return;store('rumi-partida',{G,seats,opts,elapsed:Date.now()-(G.turnStart||Date.now()),t:Date.now()});}
+function loadSave(){const s=store('rumi-partida');return s&&s.G&&s.G.v===1&&s.G.phase!=='over'?s:null;}
 function resume(){const s=loadSave();if(!s)return;G=s.G;seats=s.seats;opts=s.opts;draftSeq={};if(G.phase==='turn')G.turnStart=Date.now()-(s.elapsed||0);
   if(G.phase==='order'){E.beginTurns(G);}
   modal=null;botBusy=-1;localShown=null;render();broadcast();}
@@ -146,7 +146,7 @@ function joinBox(){
 }
 function renderMenu(){
   const sv=loadSave();
-  const h='<div class="menu"><header><h1><span>Fichazo</span></h1><p>La tele es la mesa. Tu móvil, tu atril.</p></header><div class="cols">'+
+  const h='<div class="menu"><header><h1><span>Rumi</span></h1><p>La tele es la mesa. Tu móvil, tu atril.</p></header><div class="cols">'+
   '<section><h2>Jugadores <small>'+seats.length+' de 8</small></h2><ul class="seats">'+(seatRows()||'<li class="empty">Escanead el QR o añadid bots</li>')+'</ul>'+
     '<div class="addrow"><button data-a="bot" data-v="facil">+ Bot fácil</button><button data-a="bot" data-v="medio">+ Bot medio</button><button data-a="bot" data-v="dificil">+ Bot difícil</button><button data-a="local">+ Jugar en esta pantalla</button></div>'+
     (seats.length>4?'<p class="note">Con más de 4 jugadores se usan dos juegos de fichas.</p>':'')+'</section>'+
@@ -162,7 +162,7 @@ function renderGame(){
   menuSig='';
   if(!$('.game',root()))root().innerHTML='<div class="game"><header id="top"></header><aside id="side"></aside><main><div id="status"></div><div id="board"></div></main><div id="ov"></div></div>';
   const turn=G.phase==='turn',cur=G.players[G.turn],col=COLORS[cur.color][1];
-  setHTML($('#top'),'<b class="brand">Fichazo</b>'+(G.opts.rounds>1?'<span class="chip">Ronda '+G.round+' de '+G.opts.rounds+'</span>':'')+
+  setHTML($('#top'),'<b class="brand">Rumi</b>'+(G.opts.rounds>1?'<span class="chip">Ronda '+G.round+' de '+G.opts.rounds+'</span>':'')+
     '<div class="turn" style="--pc:'+col+'">'+(turn?'Turno de <b>'+esc(cur.name)+'</b>':G.phase==='order'?'Sorteo del orden':'Fin de la ronda')+'</div>'+
     '<div id="clock"></div><span class="chip pool">Pozo <b>'+G.pool.length+'</b></span>'+
     '<nav><button data-a="rules" title="Reglas">ℹ️ ❓</button><button data-a="snd" title="Sonido">'+(prefs.sound?'🔊':'🔇')+'</button><button data-a="mus" title="Música">'+(prefs.music?'🎵':'🎶')+'</button><button data-a="qr" title="Código QR">📱</button><button data-a="full" title="Pantalla completa">⛶</button><button data-a="pause" title="Menú">☰</button></nav>');
@@ -273,10 +273,10 @@ function onClick(ev){
   else if(a==='local')addSeat({local:true});
   else if(a==='del'){seats.splice(i,1);changed();}
   else if(a==='color'){let c=seats[i].color;do{c=(c+1)%COLORS.length;}while(seats.some(s=>s.color===c));seats[i].color=c;changed();}
-  else if(a==='opt'){opts[b.dataset.k]=+b.dataset.v;store('fichazo-opts',opts);changed();}
-  else if(a==='cb'){prefs.cb=!prefs.cb;store('fichazo-prefs',prefs);changed();}
-  else if(a==='snd'){prefs.sound=!prefs.sound;S.on=prefs.sound;store('fichazo-prefs',prefs);render();}
-  else if(a==='mus'){prefs.music=!prefs.music;S.setMusic(prefs.music);store('fichazo-prefs',prefs);render();}
+  else if(a==='opt'){opts[b.dataset.k]=+b.dataset.v;store('rumi-opts',opts);changed();}
+  else if(a==='cb'){prefs.cb=!prefs.cb;store('rumi-prefs',prefs);changed();}
+  else if(a==='snd'){prefs.sound=!prefs.sound;S.on=prefs.sound;store('rumi-prefs',prefs);render();}
+  else if(a==='mus'){prefs.music=!prefs.music;S.setMusic(prefs.music);store('rumi-prefs',prefs);render();}
   else if(a==='rules'||a==='qr'||a==='pause'){modal=a;renderModal();}
   else if(a==='close'){modal=null;renderModal();}
   else if(a==='full'){const d=document.documentElement;if(document.fullscreenElement)document.exitFullscreen();else d.requestFullscreen&&d.requestFullscreen().catch(()=>{});}
@@ -284,7 +284,7 @@ function onClick(ev){
   else if(a==='reveal'){localShown=G.turnNo;localSync();}
 }
 function init(){
-  Object.assign(opts,store('fichazo-opts')||{});S.on=prefs.sound;S.music=prefs.music;
+  Object.assign(opts,store('rumi-opts')||{});S.on=prefs.sound;S.music=prefs.music;
   document.body.classList.add('istv');
   const d=document.createElement('div');d.id='tv';document.body.appendChild(d);
   document.addEventListener('click',onClick);

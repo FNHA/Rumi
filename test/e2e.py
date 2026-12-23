@@ -98,7 +98,7 @@ async def main():
             await asyncio.sleep(1); await tv.screenshot(path=OUT/'14-tele-llena.png'); await m.screenshot(path=OUT/'15-movil-mesa-llena.png')
             await tv.evaluate('''()=>{const G=__test.state();G.turn=0;G.turnNo++;G.table=[];G.players[0].rack=[0,1,2];G.players[0].opened=true;G.turnStart=Date.now();G.draft={table:[{id:1,t:[0,1,2]}],rack:[],dirty:true};__test.finishTurn('play')}''')
             await asyncio.sleep(1.5); await tv.screenshot(path=OUT/'16-tele-final.png'); await m.screenshot(path=OUT/'17-movil-final.png')
-            _,a = await make('artefacto', viewport={'width':1280,'height':720}); await a.goto(BASE+'dist/fichazo-artefacto.html')
+            _,a = await make('artefacto', viewport={'width':1280,'height':720}); await a.goto(BASE+'dist/rumi-artefacto.html')
             await a.evaluate('localStorage.clear()'); await a.reload()
             await a.screenshot(path=OUT/'18-artefacto-menu.png')
             await a.locator('[data-a="local"]').click(); await a.locator('[data-a="bot"][data-v="medio"]').click(); await a.locator('[data-a="start"]').click(); await a.locator('[data-a="go"]').click()

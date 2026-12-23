@@ -1,11 +1,11 @@
 (function(){
 'use strict';
 const S=window.Sound,sess=(k,v)=>{try{if(v===undefined)return sessionStorage.getItem(k);sessionStorage.setItem(k,v);}catch(e){return null;}};
-const m=/^#j=([a-z0-9]+\.[A-Za-z0-9_-]+)$/.exec(location.hash)||(sess('fichazo-j')&&location.hash===''&&!window.__ARTIFACT?[0,sess('fichazo-j')]:null);
+const m=/^#j=([a-z0-9]+\.[A-Za-z0-9_-]+)$/.exec(location.hash)||(sess('rumi-j')&&location.hash===''&&!window.__ARTIFACT?[0,sess('rumi-j')]:null);
 let pad=null,net=null;
 if(m&&!window.__ARTIFACT){
   /* ---------- móvil ---------- */
-  sess('fichazo-j',m[1]);if(location.hash==='')history.replaceState(null,'','#j='+m[1]);
+  sess('rumi-j',m[1]);if(location.hash==='')history.replaceState(null,'','#j='+m[1]);
   document.body.classList.add('isphone');
   const d=document.createElement('div');d.id='phone';document.body.appendChild(d);
   const wait=document.createElement('div');wait.className='wait';wait.textContent='Conectando con la tele…';document.body.appendChild(wait);
@@ -16,7 +16,7 @@ if(m&&!window.__ARTIFACT){
   window.__test={pad:()=>pad,net:()=>net};
 }else{
   window.TV.init();
-  if(sess('fichazo-auto')==='1'){sess('fichazo-auto','0');if(window.TV.hasSave()){window.TV.resume();window.TV.toast('Juego actualizado: la partida sigue');}}
+  if(sess('rumi-auto')==='1'){sess('rumi-auto','0');if(window.TV.hasSave()){window.TV.resume();window.TV.toast('Juego actualizado: la partida sigue');}}
 }
 addEventListener('hashchange',()=>{if(/^#j=/.test(location.hash))location.reload();});
 /* ---------- capa de diagnóstico: ?diag ---------- */
@@ -31,7 +31,7 @@ if(B&&!window.__ARTIFACT&&/^https?:/.test(location.protocol)){
   const go=()=>{if(!want)return;
     const calm=pad?!pad.myTurn()&&!pad.busy():net?true:window.TV.calm();
     if(!calm)return;
-    if(!pad&&!net&&window.TV.active()){window.TV.save();sess('fichazo-auto','1');}
+    if(!pad&&!net&&window.TV.active()){window.TV.save();sess('rumi-auto','1');}
     const q=new URLSearchParams(location.search);q.set('v',want);want=null;location.replace(location.pathname+'?'+q.toString()+location.hash);};
   const check=()=>fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==B&&new URLSearchParams(location.search).get('v')!==j.v)want=j.v;}).catch(()=>{});
   setTimeout(check,15000);setInterval(check,60000);setInterval(go,3000);
