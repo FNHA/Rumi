@@ -253,7 +253,9 @@ function confetti(){for(let i=0;i<70;i++){const c=document.createElement('i');c.
 function localSync(){
   const locals=seats.map((s,i)=>s.local?i:-1).filter(i=>i>=0);
   let el=$('#local');
-  const want=G&&G.phase==='turn'&&locals.includes(G.turn)?G.turn:null;
+  let want=G&&G.phase==='turn'&&locals.includes(G.turn)?G.turn:null;
+  /* en un móvil, con una sola persona contra bots, el atril no desaparece mientras juegan los bots */
+  if(want===null&&G&&G.phase==='turn'&&locals.length===1&&window.matchMedia&&matchMedia('(max-width:700px),(max-height:500px)').matches&&G.players.every((p,i)=>i===locals[0]||p.bot))want=locals[0];
   if(want===null){if(el)el.remove();localPad=null;document.body.classList.remove('haslocal');return;}
   const hide=locals.length>1||G.players.some((p,i)=>i!==want&&!p.bot);
   if(!el){el=document.createElement('div');el.id='local';document.body.appendChild(el);}
