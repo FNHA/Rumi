@@ -1,13 +1,13 @@
 /* La tele: manda en la partida, dibuja la mesa y atiende a los móviles. */
 (function(){
 'use strict';
-const E=window.Engine,{COLORS,esc,tileHTML,mmss,rulesHTML,LEVELS,$,setHTML}=window.UI,S=window.Sound;
+const E=window.Engine,{COLORS,esc,tileHTML,mmss,rulesHTML,LEVELS,$,setHTML,think}=window.UI,S=window.Sound;
 const ART=!!window.__ARTIFACT;
 const BOTN=['Robo','Chispa','Tuerca','Pixel','Turbo','Nube','Cobre','Lupa'];
 const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}};
 const prefs=Object.assign({sound:true,music:false,cb:false},store('rumi-prefs')||{});
-let G=null,seats=[],opts={timer:0,minMeld:30,rounds:1},net=null,modal=null,localSeat=null,localPad=null,localShown=null;
-let lastDraft={},draftSeq={},errs={},hl={ids:new Set(),until:0,color:''},botBusy=-1,orderT=null,worker=null,wjobs={},wid=0;
+let G=null,seats=[],opts={timer:0,minMeld:30,rounds:1,hints:1},net=null,modal=null,localSeat=null,localPad=null,localShown=null;
+let lastDraft={},draftSeq={},errs={},hl={ids:new Set(),until:0,color:''},botBusy=-1,orderT=null;
 
 /* ---------- guardado ---------- */
 function save(){if(!G)return;store('rumi-partida',{G,seats,opts,elapsed:Date.now()-(G.turnStart||Date.now()),t:Date.now()});}
@@ -34,7 +34,7 @@ function view(i,pid){
     result:G.result,elapsed:G.phase==='turn'?Date.now()-G.turnStart:0});
   if(G.phase==='turn'){v.table=G.draft.table;v.placed=placedNow();v.last=Date.now()<hl.until?[...hl.ids]:[];}
   else v.table=G.table;
-  if(me){const mine=G.phase==='turn'&&G.turn===i;v.rack=mine?G.draft.rack:me.rack;v.ds=draftSeq[i]||0;
+  if(me){v.got=(G.got||{})[i]||[];const mine=G.phase==='turn'&&G.turn===i;v.rack=mine?G.draft.rack:me.rack;v.ds=draftSeq[i]||0;
     if(mine){v.base=G.table;v.startRack=E.compact(me.rack);}
     if(errs[i]&&Date.now()-errs[i].t<15000)v.err=errs[i];}
   return v;
@@ -72,21 +72,43 @@ function finishTurn(how){
   const i=G.turn,color=COLORS[G.players[i].color][1],name=G.players[i].name;
   const ev=E.endTurn(G,how,Date.now());if(!ev)return;
   delete errs[i];
+  G.got=G.got||{};G.got[i]=ev.got||[];
   if(ev.type==='play'){hl={ids:new Set(ev.tiles),until:Date.now()+7000,color};S.play('good',.6);banner(name+(ev.first?' hace su primera bajada ('+ev.points+' puntos)':' pone '+ev.tiles.length+(ev.tiles.length>1?' fichas':' ficha')),color);setTimeout(render,7100);}
   else if(ev.type==='penalty'){errs[i]={t:Date.now(),msg:ev.err+'. Se deshace todo y robas '+ev.count+'.'};S.play('bad');banner(name+': '+ev.err+'. Se deshace y roba '+ev.count,color,true);}
   else if(ev.type==='draw'){S.play('draw');banner(name+' roba 1 ficha',color);}
   else banner(name+' pasa (no quedan fichas)',color);
+  if(G.phase!=='turn')document.querySelectorAll('.banner').forEach(x=>x.remove()); /* que no tape los botones del final */
+  botsReact(ev,i);
+  if(G.phase==='over')tally();
   if(G.phase!=='turn'){S.play('win');confetti();}
   else setTimeout(()=>S.play('turn',.5),600);
   changed();
 }
 
+/* los bots comentan de vez en cuando */
+function botsReact(ev,i){
+  const pick=a=>a[Math.floor(Math.random()*a.length)];
+  const say=(who,e,p)=>{if(who===undefined||Math.random()>p)return;const g=G;setTimeout(()=>{if(G===g)emoji(who,e);},900+Math.random()*900);};
+  const bots=G.players.map((p,k)=>k).filter(k=>G.players[k].bot),others=bots.filter(k=>k!==i);
+  if(G.phase!=='turn'){const w=G.result.winner;if(G.players[w].bot)say(w,pick(['🔥','😎','🤝']),.9);else say(pick(bots),pick(['👏','😭','🤝']),.9);return;}
+  if(ev.type==='penalty')say(pick(others),pick(['😂','🐢']),.6);
+  else if(ev.type==='play'&&ev.tiles.length>=5){if(G.players[i].bot)say(i,'😎',.6);else say(pick(others),pick(['😮','👏']),.7);}
+  else if(ev.type==='play'&&ev.first&&G.players[i].bot)say(i,'🍀',.35);
+}
+/* marcador de la noche: victorias acumuladas entre partidas (se olvida a las 12 horas sin jugar) */
+function night(){const n=store('rumi-noche');return n&&Date.now()-n.t<43200000?n:{t:Date.now(),wins:{}};}
+function tally(){
+  const w=G.opts.rounds>1?G.players.map((p,i)=>i).sort((a,b)=>G.players[b].score-G.players[a].score)[0]:G.result.winner;
+  const n=night(),name=G.players[w].name;n.wins[name]=(n.wins[name]||0)+1;n.t=Date.now();store('rumi-noche',n);
+}
+function nightHTML(){const w=Object.entries(night().wins).sort((a,b)=>b[1]-a[1]);return w.length?'<p class="night">🏅 Marcador de hoy: '+w.map(([n,v])=>esc(n)+' <b>'+v+'</b>').join(' · ')+' <button data-a="forget" title="Borrar el marcador">✕</button></p>':'';}
+
 /* ---------- partida ---------- */
 function start(){
   if(seats.length<2)return toast('Hacen falta al menos 2 jugadores');
-  S.unlock();G=E.newMatch(seats,opts);errs={};hl.until=0;draftSeq={};botBusy=-1;localShown=null;modal=null;changed();showOrder();
+  S.unlock();G=E.newMatch(seats,opts);G.got={};errs={};hl.until=0;draftSeq={};botBusy=-1;localShown=null;modal=null;changed();showOrder();
 }
-function nextRound(){if(!G||G.phase!=='roundEnd')return;E.newRound(G);errs={};hl.until=0;localShown=null;changed();showOrder();}
+function nextRound(){if(!G||G.phase!=='roundEnd')return;E.newRound(G);G.got={};errs={};hl.until=0;localShown=null;changed();showOrder();}
 function showOrder(){
   clearTimeout(orderT);const n=G.players.length;
   for(let i=0;i<n;i++)S.play('draw',.7,1,.25*i);
@@ -97,17 +119,6 @@ function go(){clearTimeout(orderT);if(G&&G.phase==='order'){E.beginTurns(G,Date.
 function toMenu(){clearTimeout(orderT);save();G=null;modal=null;botBusy=-1;localShown=null;changed();}
 
 /* ---------- bots ---------- */
-function makeWorker(){
-  if(worker!==null)return worker;
-  try{const src=document.getElementById('src-engine').textContent+'\n'+document.getElementById('src-bots').textContent;
-    worker=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));
-    worker.onmessage=e=>{const f=wjobs[e.data.id];delete wjobs[e.data.id];if(f)f(e.data.r);};
-    worker.onerror=()=>{worker=false;Object.values(wjobs).forEach(f=>f(undefined));wjobs={};};
-  }catch(e){worker=false;}
-  return worker;
-}
-function think(v,level){return new Promise(res=>{const w=makeWorker();const local=()=>{try{res(window.Bots.plan(v,level));}catch(e){res(null);}};
-  if(!w)return local();const id=++wid;wjobs[id]=r=>r===undefined?local():res(r);w.postMessage({id,view:v,level});});}
 function driveBot(){
   if(!G||G.phase!=='turn'||botBusy===G.turnNo)return;const p=G.players[G.turn];if(!p.bot)return;
   const no=botBusy=G.turnNo,same=()=>G&&G.turnNo===no&&G.phase==='turn';
@@ -149,10 +160,10 @@ function renderMenu(){
   const sv=loadSave();
   const h='<div class="menu"><header><h1><span>Rumi</span></h1><p>La tele es la mesa. Tu móvil, tu atril.</p>'+(window.__offline?'<p class="off">✅ Guardado: se puede jugar sin conexión</p>':'')+'</header><div class="cols">'+
   '<section><h2>Jugadores <small>'+seats.length+' de 8</small></h2><ul class="seats">'+(seatRows()||'<li class="empty">Escanead el QR o añadid bots</li>')+'</ul>'+
-    '<div class="addrow"><button data-a="bot" data-v="facil">+ Bot fácil</button><button data-a="bot" data-v="medio">+ Bot medio</button><button data-a="bot" data-v="dificil">+ Bot difícil</button><button data-a="local">+ Jugar en esta pantalla</button></div>'+
-    (seats.length>4?'<p class="note">Con más de 4 jugadores se usan dos juegos de fichas.</p>':'')+'</section>'+
+    (seats.length?'':'<button class="solo pri" data-a="solo">⚡ Jugar solo contra un bot</button>')+'<div class="addrow"><button data-a="bot" data-v="facil">+ Bot fácil</button><button data-a="bot" data-v="medio">+ Bot medio</button><button data-a="bot" data-v="dificil">+ Bot difícil</button><button data-a="local">+ Jugar en esta pantalla</button></div>'+
+    (seats.length>4?'<p class="note">Con más de 4 jugadores se usan dos juegos de fichas.</p>':'')+nightHTML()+'</section>'+
   '<section><h2>Turno</h2><label>Temporizador que corta el turno</label>'+seg('timer',[[0,'No'],[60,'60 s'],[90,'90 s'],[120,'120 s']])+
-    '<h2>Reglas</h2><label>Puntos de la primera bajada</label>'+seg('minMeld',[[0,'0'],[25,'25'],[30,'30'],[40,'40']])+'<label>Partida</label>'+seg('rounds',[[1,'1 ronda'],[3,'3 rondas'],[5,'5 rondas']])+
+    '<h2>Reglas</h2><label>Puntos de la primera bajada</label>'+seg('minMeld',[[0,'0'],[25,'25'],[30,'30'],[40,'40']])+'<label>Partida</label>'+seg('rounds',[[1,'1 ronda'],[3,'3 rondas'],[5,'5 rondas']])+'<label>Pistas (💡)</label>'+seg('hints',[[1,'Sí'],[0,'No']])+
     '<h2>Vista y sonido</h2><div class="seg"><button class="'+(prefs.cb?'on':'')+'" data-a="cb">Modo daltónico</button><button class="'+(prefs.sound?'on':'')+'" data-a="snd">Sonido</button><button class="'+(prefs.music?'on':'')+'" data-a="mus">Música</button></div></section>'+
   '<section class="join">'+joinBox()+'</section></div>'+
   '<footer><button class="big pri" data-a="start" '+(seats.length<2?'disabled':'')+'>▶ Empezar</button>'+(sv?'<button class="big" data-a="resume">↩ Continuar</button>':'')+'<button class="big" data-a="rules">ℹ️ Reglas</button><button class="big" data-a="full">⛶ Pantalla completa</button></footer></div>';
@@ -211,8 +222,8 @@ function renderOverlay(){
     const r=G.result,w=G.players[r.winner];
     const rank=G.players.map((p,i)=>i).sort((a,b)=>G.players[b].score-G.players[a].score);
     const champ=G.players[rank[0]];
-    h='<div class="card win" style="--pc:'+COLORS[(G.phase==='over'&&G.opts.rounds>1?champ:w).color][1]+'"><h2>🏆 '+(G.phase==='over'&&G.opts.rounds>1?esc(champ.name)+' gana la partida':'Gana '+esc(w.name))+'</h2><p>'+(r.why==='pool'?'Se acabó el pozo: '+esc(w.name)+' tenía menos puntos.':esc(w.name)+' se quedó sin fichas.')+'</p><table><tr><th></th><th>En el atril</th><th>Esta ronda</th><th>Total</th></tr>'+
-      rank.map(i=>'<tr><td><i style="background:'+COLORS[G.players[i].color][1]+'"></i>'+esc(G.players[i].name)+'</td><td>'+r.pts[i]+'</td><td>'+(r.delta[i]>0?'+':'')+r.delta[i]+'</td><td><b>'+G.players[i].score+'</b></td></tr>').join('')+'</table>'+
+    h='<div class="card win" style="--pc:'+COLORS[(G.phase==='over'&&G.opts.rounds>1?champ:w).color][1]+'"><h2>🏆 '+(G.phase==='over'&&G.opts.rounds>1?esc(champ.name)+' gana la partida':'Gana '+esc(w.name))+'</h2><p>'+(r.why==='pool'?'Se acabó el pozo: '+esc(w.name)+' tenía menos puntos.':esc(w.name)+' se quedó sin fichas.')+'</p><table><tr><th></th><th>Le quedaban</th><th>Puntos</th><th>Esta ronda</th><th>Total</th></tr>'+
+      rank.map(i=>'<tr><td><i style="background:'+COLORS[G.players[i].color][1]+'"></i>'+esc(G.players[i].name)+'</td><td><div class="rest">'+E.compact(G.players[i].rack).map(id=>tileHTML(id)).join('')+'</div></td><td>'+r.pts[i]+'</td><td>'+(r.delta[i]>0?'+':'')+r.delta[i]+'</td><td><b>'+G.players[i].score+'</b></td></tr>').join('')+'</table>'+(G.phase==='over'?nightHTML():'')+
       (G.phase==='roundEnd'?'<button class="big pri" data-a="next">Siguiente ronda</button>':'<button class="big pri" data-a="again">Jugar otra</button><button class="big" data-a="menu">Menú</button>')+'</div>';
   }
   if(o.dataset.sig!==h){o.dataset.sig=h;o.innerHTML=h;}o.className=h?'on':'';
@@ -274,6 +285,8 @@ function onClick(ev){
   else if(a==='again'){G=null;start();}else if(a==='menu')toMenu();
   else if(a==='bot'){const n=BOTN.find(n=>!seats.some(s=>s.name===n));addSeat({name:n,bot:b.dataset.v});}
   else if(a==='local')addSeat({local:true});
+  else if(a==='solo'){addSeat({local:true});addSeat({name:BOTN[0],bot:'medio'});start();}
+  else if(a==='forget'){store('rumi-noche',{t:Date.now(),wins:{}});const o=$('#ov');if(o)o.dataset.sig='';render();}
   else if(a==='del'){seats.splice(i,1);changed();}
   else if(a==='color'){let c=seats[i].color;do{c=(c+1)%COLORS.length;}while(seats.some(s=>s.color===c));seats[i].color=c;changed();}
   else if(a==='opt'){opts[b.dataset.k]=+b.dataset.v;store('rumi-opts',opts);changed();}

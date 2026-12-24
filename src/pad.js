@@ -1,14 +1,14 @@
 /* El atril: la pantalla privada de cada jugador (móvil, o esta misma pantalla). */
 (function(){
 'use strict';
-const E=window.Engine,{COLORS,esc,tileHTML,mmss,rulesHTML,$,setHTML}=window.UI,S=window.Sound;
+const E=window.Engine,{COLORS,esc,tileHTML,mmss,rulesHTML,$,setHTML,think}=window.UI,S=window.Sound;
 const EMOJIS=['😂','😮','😎','😡','👏','🔥','🐢','🍀','😭','🤝'];
 const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}};
 
 function create(el,send,local){
   el.innerHTML='<div class="pad"><header></header><div class="mesa"><div class="sets"></div></div><div class="msg"></div><div class="atril"></div><div class="bar"></div><div class="pop"></div></div>';
   const root=el.firstChild,head=$('header',root),mesa=$('.mesa',root),setsEl=$('.sets',root),msg=$('.msg',root),atril=$('.atril',root),bar=$('.bar',root),pop=$('.pop',root);
-  let V=null,draft=null,turnNo=null,seq=Date.now(),sel=new Set(),popup=null,drag=null,pending=false,zoom=+(store('rumi-zoom')||1),t0=0,endSent=null,flash=null,cb=store('rumi-cb')==='1',lastErr=0;
+  let V=null,draft=null,turnNo=null,seq=Date.now(),sel=new Set(),popup=null,drag=null,pending=false,zoom=+(store('rumi-zoom')||1),t0=0,endSent=null,flash=null,cb=store('rumi-cb')==='1',lastErr=0,hint=null,warned=0,lastGot='',learned=store('rumi-visto')==='1';
   const mine=()=>V&&V.phase==='turn'&&V.turn===V.seat;
   const api={seat:null,busy:()=>!!drag,myTurn:()=>mine(),
     update(v){
@@ -18,6 +18,9 @@ function create(el,send,local){
           turnNo=v.turnNo;draft={table:clone(v.table),rack:v.rack.slice()};
         }else if(!mine())draft.table=clone(v.table);
       }else draft=null;
+      const got=(v.got||[]).join();
+      if(got&&got!==lastGot&&v.phase==='turn'){const n=v.got.map(E.tile);say('Has robado: '+n.map(x=>x.j?'comodín':x.n+' '+E.COLOR_NAMES[x.c]).join(', '),false,3000);}
+      lastGot=got;
       if(!was&&mine()){sel.clear();endSent=null;popup=null;try{navigator.vibrate&&navigator.vibrate([180,80,180]);}catch(e){}if(!local)S.play('turn');}
       if(!mine())endSent=null;
       t0=Date.now()-(v.elapsed||0);
@@ -27,7 +30,7 @@ function create(el,send,local){
     }
   };
   const clone=t=>t.map(s=>({id:s.id,t:s.t.slice()}));
-  function say(t,bad,ms){flash={t,bad,until:Date.now()+(ms||3500)};renderMsg();setTimeout(renderMsg,(ms||3500)+50);}
+  function say(t,bad,ms){flash={t,bad,until:Date.now()+(ms||3500)};if(draft||(V&&V.phase!=='lobby'))renderMsg();setTimeout(renderMsg,(ms||3500)+50);}
 
   /* ---------- dibujo ---------- */
   function render(){
@@ -38,7 +41,7 @@ function create(el,send,local){
     root.classList.toggle('myturn',mine());
     const me=V.players[V.seat],cur=V.players[V.turn];
     root.style.setProperty('--pc',COLORS[me.color][1]);
-    setHTML(head,'<div class="who"><b>'+esc(me.name)+'</b><span>'+(mine()?'¡Te toca!':V.phase==='turn'?'Juega '+esc(cur.name):V.phase==='order'?'Sorteando el orden…':'Fin de la ronda')+'</span></div><span class="clk"></span><button data-p="emo">💬</button><button data-p="info">❓</button>'+(local?'':'<button data-p="snd">'+(S.on?'🔊':'🔇')+'</button>'));
+    setHTML(head,'<div class="who"><b>'+esc(me.name)+'</b><span>'+(mine()?'¡Te toca!':V.phase==='turn'?'Juega '+esc(cur.name):V.phase==='order'?'Sorteando el orden…':'Fin de la ronda')+'</span></div><span class="clk"></span>'+(V.opts.hints===0?'':'<button data-p="hint" title="Pista" aria-label="Pista">💡</button>')+'<button data-p="emo">💬</button><button data-p="info">❓</button>'+(local?'':'<button data-p="snd">'+(S.on?'🔊':'🔇')+'</button>'));
     renderMesa();renderAtril();renderBar();renderMsg();renderPop();clock();
   }
   function renderLobby(){
@@ -69,7 +72,7 @@ function create(el,send,local){
     const n=Math.max(cols*2,Math.ceil((last+2)/cols)*cols);
     atril.style.setProperty('--cols',cols);
     const top=atril.scrollTop;
-    let h='';for(let i=0;i<n;i++){const id=r[i];h+='<div class="slot" data-drop="rack" data-slot="'+i+'">'+(id!==null&&id!==undefined?tileHTML(id,sel.has(id)?'sel':''):'')+'</div>';}
+    let h='';for(let i=0;i<n;i++){const id=r[i];h+='<div class="slot" data-drop="rack" data-slot="'+i+'">'+(id!==null&&id!==undefined?tileHTML(id,(sel.has(id)?'sel ':'')+((V.got||[]).includes(id)?'fresh':'')):'')+'</div>';}
     if(setHTML(atril,h))atril.scrollTop=top;
   }
   function renderBar(){
@@ -84,7 +87,7 @@ function create(el,send,local){
     if(flash&&Date.now()<flash.until){t=flash.t;c=flash.bad?'no':'';}
     else if(V.phase==='over'||V.phase==='roundEnd'){const r=V.result;t=(r.winner===V.seat?'🏆 ¡Has ganado!':'Gana '+V.players[r.winner].name)+' · tú: '+(r.delta[V.seat]>0?'+':'')+r.delta[V.seat]+' (total '+V.players[V.seat].score+')';c='ok';}
     else if(mine()){
-      if(!isDirty())t=V.players[V.seat].opened?'Pon fichas o reorganiza la mesa. Si no puedes, roba.':'Primera bajada: necesitas '+V.opts.minMeld+' puntos con tus fichas.';
+      if(!isDirty())t=!learned?'Toca tus fichas y luego «+ Nueva combinación», o arrástralas a la mesa.':V.players[V.seat].opened?'Pon fichas o reorganiza la mesa. Si no puedes, roba.':'Primera bajada: necesitas '+V.opts.minMeld+' puntos con tus fichas.';
       else{const v=verdict();if(v.ok){t='✓ Válido'+(V.players[V.seat].opened?'':' ('+v.points+' puntos)')+'. Pulsa Terminar.';c='ok';}else{t=v.err;c='no';}}
     }else if(V.phase==='turn')t='Puedes ir ordenando tu atril. Quedan '+V.pool+' en el pozo.';
     msg.textContent=t;msg.className='msg '+c;
@@ -97,12 +100,13 @@ function create(el,send,local){
     if(popup==='drawq')h='<div class="ask"><h3>¿Robar y deshacer?</h3><p>Las fichas que has puesto vuelven a tu atril.</p><button class="big pri" data-p="close">Seguir jugando</button><button class="big" data-p="forcedraw">Deshacer y robar</button></div>';
     setHTML(pop,h);
   }
-  function clock(){const c=$('.clk',head);if(!c||!V)return;if(V.phase!=='turn'){c.textContent='';return;}const e=Date.now()-t0,l=V.opts.timer*1000;c.textContent=mmss(l?l-e+999:e);c.className='clk'+((l&&l-e<10000)||(!l&&e>=240000)?' red':!l&&e>=120000?' yellow':'');}
+  function clock(){const c=$('.clk',head);if(!c||!V)return;if(V.phase!=='turn'){c.textContent='';return;}const e=Date.now()-t0,l=V.opts.timer*1000;c.textContent=mmss(l?l-e+999:e);if(l&&mine()&&l-e<10000&&l-e>0&&warned!==V.turnNo){warned=V.turnNo;try{navigator.vibrate&&navigator.vibrate(300);}catch(x){}S.play('tap');say('¡Quedan 10 segundos!',true,3000);}c.className='clk'+((l&&l-e<10000)||(!l&&e>=240000)?' red':!l&&e>=120000?' yellow':'');}
   setInterval(()=>{if(root.isConnected)clock();},500);
 
   /* ---------- cambios ---------- */
   function commit(){
     seq=Math.max(seq+1,Date.now());
+    if(mine()&&!learned){learned=true;store('rumi-visto','1');}
     if(mine())send({k:'draft',turnNo:V.turnNo,seq,table:draft.table,rack:draft.rack});
     else send({k:'rack',seq,rack:draft.rack});
     render();
@@ -145,6 +149,23 @@ function create(el,send,local){
     render();go();
   }
 
+  /* ---------- pista: primero marca las fichas, al volver a tocar las coloca ---------- */
+  function askHint(){
+    if(!mine()){say('La pista, en tu turno');return;}
+    if(hint&&hint.turnNo===V.turnNo){
+      if(hint.table&&!isDirty()){const out=new Set(hint.ids);draft={table:clone(hint.table),rack:draft.rack.map(x=>out.has(x)?null:x)};sel.clear();hint=null;S.clack(2);commit();say('Colocadas. Revisa y pulsa Terminar (o Deshacer).');return;}
+      if(hint.busy)return;
+    }
+    const h=hint={turnNo:V.turnNo,busy:true};say('Pensando…',false,8000);
+    think({table:V.base,rack:V.startRack,opened:V.players[V.seat].opened,minMeld:V.opts.minMeld},'dificil').then(r=>{
+      if(hint!==h||!mine()||V.turnNo!==h.turnNo)return;h.busy=false;
+      if(!r){say('No veo ninguna jugada: toca '+(V.pool?'Robar.':'Pasar.'),false,5000);hint=null;return;}
+      const on=new Set(E.flat(r.table));h.table=r.table;h.ids=V.startRack.filter(id=>on.has(id));
+      sel=new Set(h.ids.filter(id=>draft.rack.includes(id)));render();
+      say('💡 Puedes poner '+h.ids.length+(h.ids.length>1?' fichas':' ficha')+' (marcadas). Toca 💡 otra vez para colocarlas.',false,7000);
+    });
+  }
+
   /* ---------- toques y arrastre ---------- */
   root.addEventListener('click',ev=>{
     const b=ev.target.closest('[data-p]');
@@ -160,6 +181,7 @@ function create(el,send,local){
     else if(p==='leave')send({k:'leave'});
     else if(p==='claim')send({k:'claim',seat:+b.dataset.i});
     else if(p==='color')send({k:'color',c:+b.dataset.c});
+    else if(p==='hint')askHint();
     else if(p==='sortc')sort('c');else if(p==='sortn')sort('n');
     else if(p==='undo'){const r=V.rack.slice(),there=new Set(E.compact(r));let k=0;V.startRack.forEach(id=>{if(!there.has(id)){while(r[k]!==null&&r[k]!==undefined)k++;r[k]=id;}});
       draft={table:clone(V.base),rack:r};sel.clear();S.play('slide',.6);commit();}

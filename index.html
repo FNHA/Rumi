@@ -77,6 +77,9 @@ main{min-width:0;min-height:0;display:flex;flex-direction:column;padding:.5vh 1v
 .doc{text-align:left;line-height:1.4}.doc h3{color:var(--gold);margin:.8em 0 .2em}.doc ul{padding-left:1.2em}
 .card.doc{width:min(900px,92vw)}
 .ex{display:flex;gap:4px;margin:6px 0}.t.mini{--tw:30px}.cred{font-size:.75em;opacity:.65;margin-top:1em}
+.solo{display:block;width:100%;margin:.6em 0;font-size:1.1em;padding:.7em}
+.night{margin-top:.6em;opacity:.95}.night button{background:none;opacity:.6;padding:0 .4em}
+.rest{display:flex;flex-wrap:wrap;gap:3px;max-width:34vw;justify-content:flex-start}.rest .t{--tw:22px;box-shadow:none}
 .draws{display:flex;flex-wrap:wrap;justify-content:center;gap:1.2em;margin:1em 0}
 .dr{background:#0005;border-top:.4em solid var(--pc);border-radius:14px;padding:.6em 1em;min-width:6em}
 .dr div{display:flex;gap:6px;justify-content:center;margin:.4em 0}.dr em{font-style:normal;font-weight:900;font-size:1.5em;color:var(--gold);opacity:0;animation:appear .4s forwards;animation-delay:calc(var(--d) + 1.2s)}
@@ -115,6 +118,7 @@ body.haslocal .game{height:38vh}body.haslocal .banner{bottom:auto;top:7vh}body.h
 .atril{grid-area:atril;--cols:7;display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:4px 2px;padding:6px 4px;max-height:38vh;overflow-y:auto;align-content:start;background:linear-gradient(#8a5a2f,#5e3a1b);touch-action:pan-y}
 .slot{height:62px;border-radius:8px;background:#0002;display:flex;align-items:center;justify-content:center}
 .slot .t{--tw:min(44px,calc(100vw/var(--cols) - 6px))}
+.t.fresh{box-shadow:0 0 0 3px #35d0ff,0 0 10px 2px #35d0ff}
 .t.sel{transform:translateY(-6px);box-shadow:0 0 0 4px var(--gold),0 6px 8px #0008}
 .t.dragging{opacity:.25}
 .bar{grid-area:bar;display:grid;grid-template-columns:repeat(4,1fr) 1.4fr;gap:5px;padding:6px 5px calc(6px + env(safe-area-inset-bottom));background:#0007}
@@ -169,6 +173,7 @@ body.haslocal .game{height:38vh}body.haslocal .banner{bottom:auto;top:7vh}body.h
   #local.open .pad{padding-top:0}
   body.haslocal .banner{top:auto;bottom:42%}
   .card{padding:16px 12px;font-size:14px}
+  .card table{font-size:1em}.card td,.card th{padding:.2em .3em}.rest{max-width:34vw;gap:2px}.rest .t{--tw:15px}
 }
 @media (orientation:landscape) and (max-height:500px){
   .game{grid-template-columns:auto minmax(0,1fr);grid-template-rows:44px minmax(0,1fr)}
@@ -179,7 +184,7 @@ body.haslocal .game{height:38vh}body.haslocal .banner{bottom:auto;top:7vh}body.h
 }
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important}}
 </style></head><body>
-<script>window.__BUILD="f941c83b";window.__SFX={"bad": "a/5273dec8e110.mp3", "draw": "a/2ad2934d3d17.mp3", "good": "a/f9f0d36c5ae7.mp3", "note": "a/9004b330b06d.mp3", "place": "a/b8893c21416d.mp3", "place2": "a/c3f419cb0850.mp3", "pop": "a/0c962c157705.mp3", "slide": "a/1e70ea80bbe9.mp3", "tap": "a/596843b544bb.mp3", "turn": "a/8506fb4db512.mp3", "win": "a/2008fed1e1aa.mp3"};</script>
+<script>window.__BUILD="2b94d145";window.__SFX={"bad": "a/5273dec8e110.mp3", "draw": "a/2ad2934d3d17.mp3", "good": "a/f9f0d36c5ae7.mp3", "note": "a/9004b330b06d.mp3", "place": "a/b8893c21416d.mp3", "place2": "a/c3f419cb0850.mp3", "pop": "a/0c962c157705.mp3", "slide": "a/1e70ea80bbe9.mp3", "tap": "a/596843b544bb.mp3", "turn": "a/8506fb4db512.mp3", "win": "a/2008fed1e1aa.mp3"};</script>
 <script id="src-engine">
 /* Motor de reglas de Rumi. Sin DOM: se usa en la tele, en el móvil, en el hilo de los bots y en las pruebas. */
 (function(root){
@@ -3041,12 +3046,25 @@ function rulesHTML(o){
   '<h3>Comodín</h3><div class="ex">'+t(104)+'</div><p>Vale lo que sustituye. En la primera bajada cuenta como esa ficha. Puedes recuperarlo (una vez hecha tu primera bajada) poniendo en su sitio la ficha que representa, y tienes que usarlo en ese mismo turno. En el atril, al final, resta 30 puntos.</p>'+
   '<h3>Final y puntos</h3><p>Gana quien se queda sin fichas. Los demás restan lo que les queda y el ganador suma ese total. Si se acaba el pozo y nadie puede jugar, gana quien tenga menos puntos en el atril.</p>'+
   '<h3>Orden de turno</h3><p>Cada uno roba una ficha: la más alta empieza y siguen de mayor a menor. Los empatados vuelven a robar.</p>'+
-  '<h3>Opciones activadas</h3><ul><li><b>Temporizador</b>: '+(o.timer?o.timer+' segundos por turno. Si se acaba, se acepta lo que haya si es válido; si la mesa está mal, castigo de 3; si no has puesto nada, robas 1.':'desactivado.')+'</li><li><b>Primera bajada</b>: '+o.minMeld+' puntos.</li><li><b>Partida</b>: '+(o.rounds>1?o.rounds+' rondas con marcador acumulado.':'una sola ronda.')+'</li><li><b>Reloj del turno</b>: siempre visible; amarillo a los 2 minutos y rojo a los 4.</li></ul>'+
+  '<h3>Opciones activadas</h3><ul><li><b>Temporizador</b>: '+(o.timer?o.timer+' segundos por turno. Si se acaba, se acepta lo que haya si es válido; si la mesa está mal, castigo de 3; si no has puesto nada, robas 1.':'desactivado.')+'</li><li><b>Primera bajada</b>: '+o.minMeld+' puntos.</li><li><b>Partida</b>: '+(o.rounds>1?o.rounds+' rondas con marcador acumulado.':'una sola ronda.')+'</li><li><b>Pistas (💡)</b>: '+(o.hints===0?'desactivadas.':'activadas. Solo miran la mesa y tu atril.')+'</li><li><b>Reloj del turno</b>: siempre visible; amarillo a los 2 minutos y rojo a los 4.</li></ul>'+
   '<p class="cred">Sonidos: SFX Kit de Wyzowl (CC0, dominio público). Código QR: qrcode-generator de Kazuhiko Arase (licencia MIT). QR Code es marca registrada de DENSO WAVE.</p>';
 }
+/* el cerebro de los bots, en un hilo aparte para no congelar la pantalla (también da las pistas) */
+let worker=null,jobs={},wid=0;
+function makeWorker(){
+  if(worker!==null)return worker;
+  try{const src=document.getElementById('src-engine').textContent+'\n'+document.getElementById('src-bots').textContent;
+    worker=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));
+    worker.onmessage=e=>{const f=jobs[e.data.id];delete jobs[e.data.id];if(f)f(e.data.r);};
+    worker.onerror=()=>{worker=false;Object.values(jobs).forEach(f=>f(undefined));jobs={};};
+  }catch(e){worker=false;}
+  return worker;
+}
+function think(v,level){return new Promise(res=>{const w=makeWorker();const here=()=>{try{res(window.Bots.plan(v,level));}catch(e){res(null);}};
+  if(!w)return here();const id=++wid;jobs[id]=r=>r===undefined?here():res(r);w.postMessage({id,view:v,level});});}
 /* solo toca el DOM si cambia: así un mensaje de la tele no se come un toque a medias */
 const setHTML=(el,h)=>{if(el.__h===h)return false;el.__h=h;el.innerHTML=h;return true;};
-window.UI={setHTML,COLORS,SYM,esc,tileHTML,mmss,rulesHTML,LEVELS,$:(s,r)=>(r||document).querySelector(s)};
+window.UI={think,setHTML,COLORS,SYM,esc,tileHTML,mmss,rulesHTML,LEVELS,$:(s,r)=>(r||document).querySelector(s)};
 })();
 
 </script>
@@ -3054,13 +3072,13 @@ window.UI={setHTML,COLORS,SYM,esc,tileHTML,mmss,rulesHTML,LEVELS,$:(s,r)=>(r||do
 /* La tele: manda en la partida, dibuja la mesa y atiende a los móviles. */
 (function(){
 'use strict';
-const E=window.Engine,{COLORS,esc,tileHTML,mmss,rulesHTML,LEVELS,$,setHTML}=window.UI,S=window.Sound;
+const E=window.Engine,{COLORS,esc,tileHTML,mmss,rulesHTML,LEVELS,$,setHTML,think}=window.UI,S=window.Sound;
 const ART=!!window.__ARTIFACT;
 const BOTN=['Robo','Chispa','Tuerca','Pixel','Turbo','Nube','Cobre','Lupa'];
 const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}};
 const prefs=Object.assign({sound:true,music:false,cb:false},store('rumi-prefs')||{});
-let G=null,seats=[],opts={timer:0,minMeld:30,rounds:1},net=null,modal=null,localSeat=null,localPad=null,localShown=null;
-let lastDraft={},draftSeq={},errs={},hl={ids:new Set(),until:0,color:''},botBusy=-1,orderT=null,worker=null,wjobs={},wid=0;
+let G=null,seats=[],opts={timer:0,minMeld:30,rounds:1,hints:1},net=null,modal=null,localSeat=null,localPad=null,localShown=null;
+let lastDraft={},draftSeq={},errs={},hl={ids:new Set(),until:0,color:''},botBusy=-1,orderT=null;
 
 /* ---------- guardado ---------- */
 function save(){if(!G)return;store('rumi-partida',{G,seats,opts,elapsed:Date.now()-(G.turnStart||Date.now()),t:Date.now()});}
@@ -3087,7 +3105,7 @@ function view(i,pid){
     result:G.result,elapsed:G.phase==='turn'?Date.now()-G.turnStart:0});
   if(G.phase==='turn'){v.table=G.draft.table;v.placed=placedNow();v.last=Date.now()<hl.until?[...hl.ids]:[];}
   else v.table=G.table;
-  if(me){const mine=G.phase==='turn'&&G.turn===i;v.rack=mine?G.draft.rack:me.rack;v.ds=draftSeq[i]||0;
+  if(me){v.got=(G.got||{})[i]||[];const mine=G.phase==='turn'&&G.turn===i;v.rack=mine?G.draft.rack:me.rack;v.ds=draftSeq[i]||0;
     if(mine){v.base=G.table;v.startRack=E.compact(me.rack);}
     if(errs[i]&&Date.now()-errs[i].t<15000)v.err=errs[i];}
   return v;
@@ -3125,21 +3143,43 @@ function finishTurn(how){
   const i=G.turn,color=COLORS[G.players[i].color][1],name=G.players[i].name;
   const ev=E.endTurn(G,how,Date.now());if(!ev)return;
   delete errs[i];
+  G.got=G.got||{};G.got[i]=ev.got||[];
   if(ev.type==='play'){hl={ids:new Set(ev.tiles),until:Date.now()+7000,color};S.play('good',.6);banner(name+(ev.first?' hace su primera bajada ('+ev.points+' puntos)':' pone '+ev.tiles.length+(ev.tiles.length>1?' fichas':' ficha')),color);setTimeout(render,7100);}
   else if(ev.type==='penalty'){errs[i]={t:Date.now(),msg:ev.err+'. Se deshace todo y robas '+ev.count+'.'};S.play('bad');banner(name+': '+ev.err+'. Se deshace y roba '+ev.count,color,true);}
   else if(ev.type==='draw'){S.play('draw');banner(name+' roba 1 ficha',color);}
   else banner(name+' pasa (no quedan fichas)',color);
+  if(G.phase!=='turn')document.querySelectorAll('.banner').forEach(x=>x.remove()); /* que no tape los botones del final */
+  botsReact(ev,i);
+  if(G.phase==='over')tally();
   if(G.phase!=='turn'){S.play('win');confetti();}
   else setTimeout(()=>S.play('turn',.5),600);
   changed();
 }
 
+/* los bots comentan de vez en cuando */
+function botsReact(ev,i){
+  const pick=a=>a[Math.floor(Math.random()*a.length)];
+  const say=(who,e,p)=>{if(who===undefined||Math.random()>p)return;const g=G;setTimeout(()=>{if(G===g)emoji(who,e);},900+Math.random()*900);};
+  const bots=G.players.map((p,k)=>k).filter(k=>G.players[k].bot),others=bots.filter(k=>k!==i);
+  if(G.phase!=='turn'){const w=G.result.winner;if(G.players[w].bot)say(w,pick(['🔥','😎','🤝']),.9);else say(pick(bots),pick(['👏','😭','🤝']),.9);return;}
+  if(ev.type==='penalty')say(pick(others),pick(['😂','🐢']),.6);
+  else if(ev.type==='play'&&ev.tiles.length>=5){if(G.players[i].bot)say(i,'😎',.6);else say(pick(others),pick(['😮','👏']),.7);}
+  else if(ev.type==='play'&&ev.first&&G.players[i].bot)say(i,'🍀',.35);
+}
+/* marcador de la noche: victorias acumuladas entre partidas (se olvida a las 12 horas sin jugar) */
+function night(){const n=store('rumi-noche');return n&&Date.now()-n.t<43200000?n:{t:Date.now(),wins:{}};}
+function tally(){
+  const w=G.opts.rounds>1?G.players.map((p,i)=>i).sort((a,b)=>G.players[b].score-G.players[a].score)[0]:G.result.winner;
+  const n=night(),name=G.players[w].name;n.wins[name]=(n.wins[name]||0)+1;n.t=Date.now();store('rumi-noche',n);
+}
+function nightHTML(){const w=Object.entries(night().wins).sort((a,b)=>b[1]-a[1]);return w.length?'<p class="night">🏅 Marcador de hoy: '+w.map(([n,v])=>esc(n)+' <b>'+v+'</b>').join(' · ')+' <button data-a="forget" title="Borrar el marcador">✕</button></p>':'';}
+
 /* ---------- partida ---------- */
 function start(){
   if(seats.length<2)return toast('Hacen falta al menos 2 jugadores');
-  S.unlock();G=E.newMatch(seats,opts);errs={};hl.until=0;draftSeq={};botBusy=-1;localShown=null;modal=null;changed();showOrder();
+  S.unlock();G=E.newMatch(seats,opts);G.got={};errs={};hl.until=0;draftSeq={};botBusy=-1;localShown=null;modal=null;changed();showOrder();
 }
-function nextRound(){if(!G||G.phase!=='roundEnd')return;E.newRound(G);errs={};hl.until=0;localShown=null;changed();showOrder();}
+function nextRound(){if(!G||G.phase!=='roundEnd')return;E.newRound(G);G.got={};errs={};hl.until=0;localShown=null;changed();showOrder();}
 function showOrder(){
   clearTimeout(orderT);const n=G.players.length;
   for(let i=0;i<n;i++)S.play('draw',.7,1,.25*i);
@@ -3150,17 +3190,6 @@ function go(){clearTimeout(orderT);if(G&&G.phase==='order'){E.beginTurns(G,Date.
 function toMenu(){clearTimeout(orderT);save();G=null;modal=null;botBusy=-1;localShown=null;changed();}
 
 /* ---------- bots ---------- */
-function makeWorker(){
-  if(worker!==null)return worker;
-  try{const src=document.getElementById('src-engine').textContent+'\n'+document.getElementById('src-bots').textContent;
-    worker=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));
-    worker.onmessage=e=>{const f=wjobs[e.data.id];delete wjobs[e.data.id];if(f)f(e.data.r);};
-    worker.onerror=()=>{worker=false;Object.values(wjobs).forEach(f=>f(undefined));wjobs={};};
-  }catch(e){worker=false;}
-  return worker;
-}
-function think(v,level){return new Promise(res=>{const w=makeWorker();const local=()=>{try{res(window.Bots.plan(v,level));}catch(e){res(null);}};
-  if(!w)return local();const id=++wid;wjobs[id]=r=>r===undefined?local():res(r);w.postMessage({id,view:v,level});});}
 function driveBot(){
   if(!G||G.phase!=='turn'||botBusy===G.turnNo)return;const p=G.players[G.turn];if(!p.bot)return;
   const no=botBusy=G.turnNo,same=()=>G&&G.turnNo===no&&G.phase==='turn';
@@ -3202,10 +3231,10 @@ function renderMenu(){
   const sv=loadSave();
   const h='<div class="menu"><header><h1><span>Rumi</span></h1><p>La tele es la mesa. Tu móvil, tu atril.</p>'+(window.__offline?'<p class="off">✅ Guardado: se puede jugar sin conexión</p>':'')+'</header><div class="cols">'+
   '<section><h2>Jugadores <small>'+seats.length+' de 8</small></h2><ul class="seats">'+(seatRows()||'<li class="empty">Escanead el QR o añadid bots</li>')+'</ul>'+
-    '<div class="addrow"><button data-a="bot" data-v="facil">+ Bot fácil</button><button data-a="bot" data-v="medio">+ Bot medio</button><button data-a="bot" data-v="dificil">+ Bot difícil</button><button data-a="local">+ Jugar en esta pantalla</button></div>'+
-    (seats.length>4?'<p class="note">Con más de 4 jugadores se usan dos juegos de fichas.</p>':'')+'</section>'+
+    (seats.length?'':'<button class="solo pri" data-a="solo">⚡ Jugar solo contra un bot</button>')+'<div class="addrow"><button data-a="bot" data-v="facil">+ Bot fácil</button><button data-a="bot" data-v="medio">+ Bot medio</button><button data-a="bot" data-v="dificil">+ Bot difícil</button><button data-a="local">+ Jugar en esta pantalla</button></div>'+
+    (seats.length>4?'<p class="note">Con más de 4 jugadores se usan dos juegos de fichas.</p>':'')+nightHTML()+'</section>'+
   '<section><h2>Turno</h2><label>Temporizador que corta el turno</label>'+seg('timer',[[0,'No'],[60,'60 s'],[90,'90 s'],[120,'120 s']])+
-    '<h2>Reglas</h2><label>Puntos de la primera bajada</label>'+seg('minMeld',[[0,'0'],[25,'25'],[30,'30'],[40,'40']])+'<label>Partida</label>'+seg('rounds',[[1,'1 ronda'],[3,'3 rondas'],[5,'5 rondas']])+
+    '<h2>Reglas</h2><label>Puntos de la primera bajada</label>'+seg('minMeld',[[0,'0'],[25,'25'],[30,'30'],[40,'40']])+'<label>Partida</label>'+seg('rounds',[[1,'1 ronda'],[3,'3 rondas'],[5,'5 rondas']])+'<label>Pistas (💡)</label>'+seg('hints',[[1,'Sí'],[0,'No']])+
     '<h2>Vista y sonido</h2><div class="seg"><button class="'+(prefs.cb?'on':'')+'" data-a="cb">Modo daltónico</button><button class="'+(prefs.sound?'on':'')+'" data-a="snd">Sonido</button><button class="'+(prefs.music?'on':'')+'" data-a="mus">Música</button></div></section>'+
   '<section class="join">'+joinBox()+'</section></div>'+
   '<footer><button class="big pri" data-a="start" '+(seats.length<2?'disabled':'')+'>▶ Empezar</button>'+(sv?'<button class="big" data-a="resume">↩ Continuar</button>':'')+'<button class="big" data-a="rules">ℹ️ Reglas</button><button class="big" data-a="full">⛶ Pantalla completa</button></footer></div>';
@@ -3264,8 +3293,8 @@ function renderOverlay(){
     const r=G.result,w=G.players[r.winner];
     const rank=G.players.map((p,i)=>i).sort((a,b)=>G.players[b].score-G.players[a].score);
     const champ=G.players[rank[0]];
-    h='<div class="card win" style="--pc:'+COLORS[(G.phase==='over'&&G.opts.rounds>1?champ:w).color][1]+'"><h2>🏆 '+(G.phase==='over'&&G.opts.rounds>1?esc(champ.name)+' gana la partida':'Gana '+esc(w.name))+'</h2><p>'+(r.why==='pool'?'Se acabó el pozo: '+esc(w.name)+' tenía menos puntos.':esc(w.name)+' se quedó sin fichas.')+'</p><table><tr><th></th><th>En el atril</th><th>Esta ronda</th><th>Total</th></tr>'+
-      rank.map(i=>'<tr><td><i style="background:'+COLORS[G.players[i].color][1]+'"></i>'+esc(G.players[i].name)+'</td><td>'+r.pts[i]+'</td><td>'+(r.delta[i]>0?'+':'')+r.delta[i]+'</td><td><b>'+G.players[i].score+'</b></td></tr>').join('')+'</table>'+
+    h='<div class="card win" style="--pc:'+COLORS[(G.phase==='over'&&G.opts.rounds>1?champ:w).color][1]+'"><h2>🏆 '+(G.phase==='over'&&G.opts.rounds>1?esc(champ.name)+' gana la partida':'Gana '+esc(w.name))+'</h2><p>'+(r.why==='pool'?'Se acabó el pozo: '+esc(w.name)+' tenía menos puntos.':esc(w.name)+' se quedó sin fichas.')+'</p><table><tr><th></th><th>Le quedaban</th><th>Puntos</th><th>Esta ronda</th><th>Total</th></tr>'+
+      rank.map(i=>'<tr><td><i style="background:'+COLORS[G.players[i].color][1]+'"></i>'+esc(G.players[i].name)+'</td><td><div class="rest">'+E.compact(G.players[i].rack).map(id=>tileHTML(id)).join('')+'</div></td><td>'+r.pts[i]+'</td><td>'+(r.delta[i]>0?'+':'')+r.delta[i]+'</td><td><b>'+G.players[i].score+'</b></td></tr>').join('')+'</table>'+(G.phase==='over'?nightHTML():'')+
       (G.phase==='roundEnd'?'<button class="big pri" data-a="next">Siguiente ronda</button>':'<button class="big pri" data-a="again">Jugar otra</button><button class="big" data-a="menu">Menú</button>')+'</div>';
   }
   if(o.dataset.sig!==h){o.dataset.sig=h;o.innerHTML=h;}o.className=h?'on':'';
@@ -3327,6 +3356,8 @@ function onClick(ev){
   else if(a==='again'){G=null;start();}else if(a==='menu')toMenu();
   else if(a==='bot'){const n=BOTN.find(n=>!seats.some(s=>s.name===n));addSeat({name:n,bot:b.dataset.v});}
   else if(a==='local')addSeat({local:true});
+  else if(a==='solo'){addSeat({local:true});addSeat({name:BOTN[0],bot:'medio'});start();}
+  else if(a==='forget'){store('rumi-noche',{t:Date.now(),wins:{}});const o=$('#ov');if(o)o.dataset.sig='';render();}
   else if(a==='del'){seats.splice(i,1);changed();}
   else if(a==='color'){let c=seats[i].color;do{c=(c+1)%COLORS.length;}while(seats.some(s=>s.color===c));seats[i].color=c;changed();}
   else if(a==='opt'){opts[b.dataset.k]=+b.dataset.v;store('rumi-opts',opts);changed();}
@@ -3367,14 +3398,14 @@ window.TV={refresh:()=>render(),init,calm,save,resume,hasSave:()=>!!loadSave(),a
 /* El atril: la pantalla privada de cada jugador (móvil, o esta misma pantalla). */
 (function(){
 'use strict';
-const E=window.Engine,{COLORS,esc,tileHTML,mmss,rulesHTML,$,setHTML}=window.UI,S=window.Sound;
+const E=window.Engine,{COLORS,esc,tileHTML,mmss,rulesHTML,$,setHTML,think}=window.UI,S=window.Sound;
 const EMOJIS=['😂','😮','😎','😡','👏','🔥','🐢','🍀','😭','🤝'];
 const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}};
 
 function create(el,send,local){
   el.innerHTML='<div class="pad"><header></header><div class="mesa"><div class="sets"></div></div><div class="msg"></div><div class="atril"></div><div class="bar"></div><div class="pop"></div></div>';
   const root=el.firstChild,head=$('header',root),mesa=$('.mesa',root),setsEl=$('.sets',root),msg=$('.msg',root),atril=$('.atril',root),bar=$('.bar',root),pop=$('.pop',root);
-  let V=null,draft=null,turnNo=null,seq=Date.now(),sel=new Set(),popup=null,drag=null,pending=false,zoom=+(store('rumi-zoom')||1),t0=0,endSent=null,flash=null,cb=store('rumi-cb')==='1',lastErr=0;
+  let V=null,draft=null,turnNo=null,seq=Date.now(),sel=new Set(),popup=null,drag=null,pending=false,zoom=+(store('rumi-zoom')||1),t0=0,endSent=null,flash=null,cb=store('rumi-cb')==='1',lastErr=0,hint=null,warned=0,lastGot='',learned=store('rumi-visto')==='1';
   const mine=()=>V&&V.phase==='turn'&&V.turn===V.seat;
   const api={seat:null,busy:()=>!!drag,myTurn:()=>mine(),
     update(v){
@@ -3384,6 +3415,9 @@ function create(el,send,local){
           turnNo=v.turnNo;draft={table:clone(v.table),rack:v.rack.slice()};
         }else if(!mine())draft.table=clone(v.table);
       }else draft=null;
+      const got=(v.got||[]).join();
+      if(got&&got!==lastGot&&v.phase==='turn'){const n=v.got.map(E.tile);say('Has robado: '+n.map(x=>x.j?'comodín':x.n+' '+E.COLOR_NAMES[x.c]).join(', '),false,3000);}
+      lastGot=got;
       if(!was&&mine()){sel.clear();endSent=null;popup=null;try{navigator.vibrate&&navigator.vibrate([180,80,180]);}catch(e){}if(!local)S.play('turn');}
       if(!mine())endSent=null;
       t0=Date.now()-(v.elapsed||0);
@@ -3393,7 +3427,7 @@ function create(el,send,local){
     }
   };
   const clone=t=>t.map(s=>({id:s.id,t:s.t.slice()}));
-  function say(t,bad,ms){flash={t,bad,until:Date.now()+(ms||3500)};renderMsg();setTimeout(renderMsg,(ms||3500)+50);}
+  function say(t,bad,ms){flash={t,bad,until:Date.now()+(ms||3500)};if(draft||(V&&V.phase!=='lobby'))renderMsg();setTimeout(renderMsg,(ms||3500)+50);}
 
   /* ---------- dibujo ---------- */
   function render(){
@@ -3404,7 +3438,7 @@ function create(el,send,local){
     root.classList.toggle('myturn',mine());
     const me=V.players[V.seat],cur=V.players[V.turn];
     root.style.setProperty('--pc',COLORS[me.color][1]);
-    setHTML(head,'<div class="who"><b>'+esc(me.name)+'</b><span>'+(mine()?'¡Te toca!':V.phase==='turn'?'Juega '+esc(cur.name):V.phase==='order'?'Sorteando el orden…':'Fin de la ronda')+'</span></div><span class="clk"></span><button data-p="emo">💬</button><button data-p="info">❓</button>'+(local?'':'<button data-p="snd">'+(S.on?'🔊':'🔇')+'</button>'));
+    setHTML(head,'<div class="who"><b>'+esc(me.name)+'</b><span>'+(mine()?'¡Te toca!':V.phase==='turn'?'Juega '+esc(cur.name):V.phase==='order'?'Sorteando el orden…':'Fin de la ronda')+'</span></div><span class="clk"></span>'+(V.opts.hints===0?'':'<button data-p="hint" title="Pista" aria-label="Pista">💡</button>')+'<button data-p="emo">💬</button><button data-p="info">❓</button>'+(local?'':'<button data-p="snd">'+(S.on?'🔊':'🔇')+'</button>'));
     renderMesa();renderAtril();renderBar();renderMsg();renderPop();clock();
   }
   function renderLobby(){
@@ -3435,7 +3469,7 @@ function create(el,send,local){
     const n=Math.max(cols*2,Math.ceil((last+2)/cols)*cols);
     atril.style.setProperty('--cols',cols);
     const top=atril.scrollTop;
-    let h='';for(let i=0;i<n;i++){const id=r[i];h+='<div class="slot" data-drop="rack" data-slot="'+i+'">'+(id!==null&&id!==undefined?tileHTML(id,sel.has(id)?'sel':''):'')+'</div>';}
+    let h='';for(let i=0;i<n;i++){const id=r[i];h+='<div class="slot" data-drop="rack" data-slot="'+i+'">'+(id!==null&&id!==undefined?tileHTML(id,(sel.has(id)?'sel ':'')+((V.got||[]).includes(id)?'fresh':'')):'')+'</div>';}
     if(setHTML(atril,h))atril.scrollTop=top;
   }
   function renderBar(){
@@ -3450,7 +3484,7 @@ function create(el,send,local){
     if(flash&&Date.now()<flash.until){t=flash.t;c=flash.bad?'no':'';}
     else if(V.phase==='over'||V.phase==='roundEnd'){const r=V.result;t=(r.winner===V.seat?'🏆 ¡Has ganado!':'Gana '+V.players[r.winner].name)+' · tú: '+(r.delta[V.seat]>0?'+':'')+r.delta[V.seat]+' (total '+V.players[V.seat].score+')';c='ok';}
     else if(mine()){
-      if(!isDirty())t=V.players[V.seat].opened?'Pon fichas o reorganiza la mesa. Si no puedes, roba.':'Primera bajada: necesitas '+V.opts.minMeld+' puntos con tus fichas.';
+      if(!isDirty())t=!learned?'Toca tus fichas y luego «+ Nueva combinación», o arrástralas a la mesa.':V.players[V.seat].opened?'Pon fichas o reorganiza la mesa. Si no puedes, roba.':'Primera bajada: necesitas '+V.opts.minMeld+' puntos con tus fichas.';
       else{const v=verdict();if(v.ok){t='✓ Válido'+(V.players[V.seat].opened?'':' ('+v.points+' puntos)')+'. Pulsa Terminar.';c='ok';}else{t=v.err;c='no';}}
     }else if(V.phase==='turn')t='Puedes ir ordenando tu atril. Quedan '+V.pool+' en el pozo.';
     msg.textContent=t;msg.className='msg '+c;
@@ -3463,12 +3497,13 @@ function create(el,send,local){
     if(popup==='drawq')h='<div class="ask"><h3>¿Robar y deshacer?</h3><p>Las fichas que has puesto vuelven a tu atril.</p><button class="big pri" data-p="close">Seguir jugando</button><button class="big" data-p="forcedraw">Deshacer y robar</button></div>';
     setHTML(pop,h);
   }
-  function clock(){const c=$('.clk',head);if(!c||!V)return;if(V.phase!=='turn'){c.textContent='';return;}const e=Date.now()-t0,l=V.opts.timer*1000;c.textContent=mmss(l?l-e+999:e);c.className='clk'+((l&&l-e<10000)||(!l&&e>=240000)?' red':!l&&e>=120000?' yellow':'');}
+  function clock(){const c=$('.clk',head);if(!c||!V)return;if(V.phase!=='turn'){c.textContent='';return;}const e=Date.now()-t0,l=V.opts.timer*1000;c.textContent=mmss(l?l-e+999:e);if(l&&mine()&&l-e<10000&&l-e>0&&warned!==V.turnNo){warned=V.turnNo;try{navigator.vibrate&&navigator.vibrate(300);}catch(x){}S.play('tap');say('¡Quedan 10 segundos!',true,3000);}c.className='clk'+((l&&l-e<10000)||(!l&&e>=240000)?' red':!l&&e>=120000?' yellow':'');}
   setInterval(()=>{if(root.isConnected)clock();},500);
 
   /* ---------- cambios ---------- */
   function commit(){
     seq=Math.max(seq+1,Date.now());
+    if(mine()&&!learned){learned=true;store('rumi-visto','1');}
     if(mine())send({k:'draft',turnNo:V.turnNo,seq,table:draft.table,rack:draft.rack});
     else send({k:'rack',seq,rack:draft.rack});
     render();
@@ -3511,6 +3546,23 @@ function create(el,send,local){
     render();go();
   }
 
+  /* ---------- pista: primero marca las fichas, al volver a tocar las coloca ---------- */
+  function askHint(){
+    if(!mine()){say('La pista, en tu turno');return;}
+    if(hint&&hint.turnNo===V.turnNo){
+      if(hint.table&&!isDirty()){const out=new Set(hint.ids);draft={table:clone(hint.table),rack:draft.rack.map(x=>out.has(x)?null:x)};sel.clear();hint=null;S.clack(2);commit();say('Colocadas. Revisa y pulsa Terminar (o Deshacer).');return;}
+      if(hint.busy)return;
+    }
+    const h=hint={turnNo:V.turnNo,busy:true};say('Pensando…',false,8000);
+    think({table:V.base,rack:V.startRack,opened:V.players[V.seat].opened,minMeld:V.opts.minMeld},'dificil').then(r=>{
+      if(hint!==h||!mine()||V.turnNo!==h.turnNo)return;h.busy=false;
+      if(!r){say('No veo ninguna jugada: toca '+(V.pool?'Robar.':'Pasar.'),false,5000);hint=null;return;}
+      const on=new Set(E.flat(r.table));h.table=r.table;h.ids=V.startRack.filter(id=>on.has(id));
+      sel=new Set(h.ids.filter(id=>draft.rack.includes(id)));render();
+      say('💡 Puedes poner '+h.ids.length+(h.ids.length>1?' fichas':' ficha')+' (marcadas). Toca 💡 otra vez para colocarlas.',false,7000);
+    });
+  }
+
   /* ---------- toques y arrastre ---------- */
   root.addEventListener('click',ev=>{
     const b=ev.target.closest('[data-p]');
@@ -3526,6 +3578,7 @@ function create(el,send,local){
     else if(p==='leave')send({k:'leave'});
     else if(p==='claim')send({k:'claim',seat:+b.dataset.i});
     else if(p==='color')send({k:'color',c:+b.dataset.c});
+    else if(p==='hint')askHint();
     else if(p==='sortc')sort('c');else if(p==='sortn')sort('n');
     else if(p==='undo'){const r=V.rack.slice(),there=new Set(E.compact(r));let k=0;V.startRack.forEach(id=>{if(!there.has(id)){while(r[k]!==null&&r[k]!==undefined)k++;r[k]=id;}});
       draft={table:clone(V.base),rack:r};sel.clear();S.play('slide',.6);commit();}

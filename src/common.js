@@ -19,10 +19,23 @@ function rulesHTML(o){
   '<h3>Comodín</h3><div class="ex">'+t(104)+'</div><p>Vale lo que sustituye. En la primera bajada cuenta como esa ficha. Puedes recuperarlo (una vez hecha tu primera bajada) poniendo en su sitio la ficha que representa, y tienes que usarlo en ese mismo turno. En el atril, al final, resta 30 puntos.</p>'+
   '<h3>Final y puntos</h3><p>Gana quien se queda sin fichas. Los demás restan lo que les queda y el ganador suma ese total. Si se acaba el pozo y nadie puede jugar, gana quien tenga menos puntos en el atril.</p>'+
   '<h3>Orden de turno</h3><p>Cada uno roba una ficha: la más alta empieza y siguen de mayor a menor. Los empatados vuelven a robar.</p>'+
-  '<h3>Opciones activadas</h3><ul><li><b>Temporizador</b>: '+(o.timer?o.timer+' segundos por turno. Si se acaba, se acepta lo que haya si es válido; si la mesa está mal, castigo de 3; si no has puesto nada, robas 1.':'desactivado.')+'</li><li><b>Primera bajada</b>: '+o.minMeld+' puntos.</li><li><b>Partida</b>: '+(o.rounds>1?o.rounds+' rondas con marcador acumulado.':'una sola ronda.')+'</li><li><b>Reloj del turno</b>: siempre visible; amarillo a los 2 minutos y rojo a los 4.</li></ul>'+
+  '<h3>Opciones activadas</h3><ul><li><b>Temporizador</b>: '+(o.timer?o.timer+' segundos por turno. Si se acaba, se acepta lo que haya si es válido; si la mesa está mal, castigo de 3; si no has puesto nada, robas 1.':'desactivado.')+'</li><li><b>Primera bajada</b>: '+o.minMeld+' puntos.</li><li><b>Partida</b>: '+(o.rounds>1?o.rounds+' rondas con marcador acumulado.':'una sola ronda.')+'</li><li><b>Pistas (💡)</b>: '+(o.hints===0?'desactivadas.':'activadas. Solo miran la mesa y tu atril.')+'</li><li><b>Reloj del turno</b>: siempre visible; amarillo a los 2 minutos y rojo a los 4.</li></ul>'+
   '<p class="cred">Sonidos: SFX Kit de Wyzowl (CC0, dominio público). Código QR: qrcode-generator de Kazuhiko Arase (licencia MIT). QR Code es marca registrada de DENSO WAVE.</p>';
 }
+/* el cerebro de los bots, en un hilo aparte para no congelar la pantalla (también da las pistas) */
+let worker=null,jobs={},wid=0;
+function makeWorker(){
+  if(worker!==null)return worker;
+  try{const src=document.getElementById('src-engine').textContent+'\n'+document.getElementById('src-bots').textContent;
+    worker=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));
+    worker.onmessage=e=>{const f=jobs[e.data.id];delete jobs[e.data.id];if(f)f(e.data.r);};
+    worker.onerror=()=>{worker=false;Object.values(jobs).forEach(f=>f(undefined));jobs={};};
+  }catch(e){worker=false;}
+  return worker;
+}
+function think(v,level){return new Promise(res=>{const w=makeWorker();const here=()=>{try{res(window.Bots.plan(v,level));}catch(e){res(null);}};
+  if(!w)return here();const id=++wid;jobs[id]=r=>r===undefined?here():res(r);w.postMessage({id,view:v,level});});}
 /* solo toca el DOM si cambia: así un mensaje de la tele no se come un toque a medias */
 const setHTML=(el,h)=>{if(el.__h===h)return false;el.__h=h;el.innerHTML=h;return true;};
-window.UI={setHTML,COLORS,SYM,esc,tileHTML,mmss,rulesHTML,LEVELS,$:(s,r)=>(r||document).querySelector(s)};
+window.UI={think,setHTML,COLORS,SYM,esc,tileHTML,mmss,rulesHTML,LEVELS,$:(s,r)=>(r||document).querySelector(s)};
 })();

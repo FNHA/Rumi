@@ -75,6 +75,9 @@ main{min-width:0;min-height:0;display:flex;flex-direction:column;padding:.5vh 1v
 .doc{text-align:left;line-height:1.4}.doc h3{color:var(--gold);margin:.8em 0 .2em}.doc ul{padding-left:1.2em}
 .card.doc{width:min(900px,92vw)}
 .ex{display:flex;gap:4px;margin:6px 0}.t.mini{--tw:30px}.cred{font-size:.75em;opacity:.65;margin-top:1em}
+.solo{display:block;width:100%;margin:.6em 0;font-size:1.1em;padding:.7em}
+.night{margin-top:.6em;opacity:.95}.night button{background:none;opacity:.6;padding:0 .4em}
+.rest{display:flex;flex-wrap:wrap;gap:3px;max-width:34vw;justify-content:flex-start}.rest .t{--tw:22px;box-shadow:none}
 .draws{display:flex;flex-wrap:wrap;justify-content:center;gap:1.2em;margin:1em 0}
 .dr{background:#0005;border-top:.4em solid var(--pc);border-radius:14px;padding:.6em 1em;min-width:6em}
 .dr div{display:flex;gap:6px;justify-content:center;margin:.4em 0}.dr em{font-style:normal;font-weight:900;font-size:1.5em;color:var(--gold);opacity:0;animation:appear .4s forwards;animation-delay:calc(var(--d) + 1.2s)}
@@ -113,6 +116,7 @@ body.haslocal .game{height:38vh}body.haslocal .banner{bottom:auto;top:7vh}body.h
 .atril{grid-area:atril;--cols:7;display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:4px 2px;padding:6px 4px;max-height:38vh;overflow-y:auto;align-content:start;background:linear-gradient(#8a5a2f,#5e3a1b);touch-action:pan-y}
 .slot{height:62px;border-radius:8px;background:#0002;display:flex;align-items:center;justify-content:center}
 .slot .t{--tw:min(44px,calc(100vw/var(--cols) - 6px))}
+.t.fresh{box-shadow:0 0 0 3px #35d0ff,0 0 10px 2px #35d0ff}
 .t.sel{transform:translateY(-6px);box-shadow:0 0 0 4px var(--gold),0 6px 8px #0008}
 .t.dragging{opacity:.25}
 .bar{grid-area:bar;display:grid;grid-template-columns:repeat(4,1fr) 1.4fr;gap:5px;padding:6px 5px calc(6px + env(safe-area-inset-bottom));background:#0007}
@@ -167,6 +171,7 @@ body.haslocal .game{height:38vh}body.haslocal .banner{bottom:auto;top:7vh}body.h
   #local.open .pad{padding-top:0}
   body.haslocal .banner{top:auto;bottom:42%}
   .card{padding:16px 12px;font-size:14px}
+  .card table{font-size:1em}.card td,.card th{padding:.2em .3em}.rest{max-width:34vw;gap:2px}.rest .t{--tw:15px}
 }
 @media (orientation:landscape) and (max-height:500px){
   .game{grid-template-columns:auto minmax(0,1fr);grid-template-rows:44px minmax(0,1fr)}

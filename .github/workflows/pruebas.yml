@@ -24,5 +24,22 @@ jobs:
         run: python3 test/movil.py
       - name: Sin conexión
         run: python3 test/sinred.py
+      - name: Pista, marcador y móvil conectado
+        run: python3 test/nuevo.py chromium
       - name: En directo contra los servidores públicos
         run: python3 ci/live.py
+  safari:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: npm ci
+      - run: python3 build.py
+      - run: pip install playwright==1.55.0 && python3 -m playwright install --with-deps webkit
+      - name: Con el motor de Safari (WebKit)
+        run: python3 test/nuevo.py webkit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: capturas-safari, path: test/capturas}
