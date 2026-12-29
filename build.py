@@ -7,7 +7,7 @@ read = lambda p: (R / p).read_text(encoding='utf-8')
 safe = lambda s: s.replace('</script', '<\\/script')
 css = read('src/style.css')
 js = [('src-engine', 'src/engine.js'), ('src-bots', 'src/bots.js'), ('', 'node_modules/qrcode-generator/qrcode.js'), ('', 'src/net.js'),
-      ('', 'src/audio.js'), ('', 'src/common.js'), ('', 'src/tv.js'), ('', 'src/pad.js'), ('', 'src/main.js')]
+      ('', 'src/audio.js'), ('', 'src/ideas.js'), ('', 'src/common.js'), ('', 'src/tv.js'), ('', 'src/pad.js'), ('', 'src/main.js')]
 code = ''.join('<script%s>\n%s\n</script>\n' % (' id="%s"' % i if i else '', safe(read(p))) for i, p in js)
 sounds = sorted((R / 'assets').glob('*.mp3'))
 def page(flags, extra=''):

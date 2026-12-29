@@ -25,6 +25,7 @@ const seatOf=pid=>seats.findIndex(s=>s.pid===pid);
 const online=i=>{const s=seats[i];return !!s&&(!!s.bot||s.local||(net&&s.pid&&net.online(s.pid)));};
 
 /* ---------- vista de cada jugador ---------- */
+const RAPIDAS=window.RAPIDAS_RUMI=['Fichas más grandes','Más pistas','Partidas más cortas','Nuevas reglas','Bots más listos'];
 function view(i,pid){
   const v={seat:i,opts,cb:prefs.cb};
   if(!G){const sv=i<0&&pid&&loadSave();if(sv&&sv.seats.some(s=>s.pid===pid)){v.phase='paused';v.seats=[];return v;}v.phase='lobby';v.seats=seats.map((s,k)=>({name:s.name,color:s.color,bot:s.bot,free:!s.bot&&!s.local&&!online(k)}));return v;}
@@ -58,6 +59,7 @@ function cmd(i,c,pid){
   if(i<0)return;
   if(c.k==='leave'){if(!G){seats.splice(i,1);changed();}return;}
   if(c.k==='emoji'){emoji(i,c.e);return;}
+  if(c.k==='idea'){if(G&&G.phase==='over')window.IDEAS.recibe('Rumi',c.t,G.players[i].name,G);return;}
   if(c.k==='color'){if(!G&&COLORS[c.c]&&!seats.some(s=>s.color===c.c)){seats[i].color=c.c;changed();}return;}
   if(!G)return;
   if(c.k==='rack'){if(c.seq>(draftSeq[i]||0)&&E.setRack(G,i,c.rack)){draftSeq[i]=c.seq;save();broadcast();}else if(c.seq>(draftSeq[i]||0)){draftSeq[i]=c.seq;broadcast();}return;}
@@ -304,6 +306,7 @@ function init(){
   document.body.classList.add('istv');
   const d=document.createElement('div');d.id='tv';document.body.appendChild(d);
   document.addEventListener('click',onClick);
+  window.IDEAS.tele({juego:'Rumi',fin:()=>G&&G.phase==='over'&&G,salir:'[data-a="again"],[data-a="menu"]',vuelve:b=>'[data-a="'+b.dataset.a+'"]',moviles:()=>net?net.pids().filter(p=>net.online(p)).length:0,rapidas:RAPIDAS});
   if(!ART&&window.crypto&&crypto.subtle){
     net=window.Net.host((pid,c,back)=>{const i=seatOf(pid);
       if(c.k==='hi'||c.k==='ping'){net.send(pid,view(i,pid));if(back){render();}return;}
@@ -318,6 +321,6 @@ function init(){
   window.__test={state:()=>G,seats:()=>seats,opts,addSeat,start,go,resume,render,cmd,view,net:()=>net,join:()=>joinURL(),finishTurn,save,nextRound};
 }
 /* momento tranquilo para recargar una versión nueva: sin acciones a medias */
-const calm=()=>!G||G.phase==='over'||G.phase==='roundEnd'||(G.phase==='turn'&&!G.draft.dirty&&!modal&&!localPad&&Date.now()>hl.until-4000);
+const calm=()=>!window.IDEAS.abierta&&(!G||G.phase==='over'||G.phase==='roundEnd'||(G.phase==='turn'&&!G.draft.dirty&&!modal&&!localPad&&Date.now()>hl.until-4000));
 window.TV={refresh:()=>render(),init,calm,save,resume,hasSave:()=>!!loadSave(),active:()=>!!G,toast};
 })();

@@ -10,7 +10,8 @@ if(m&&!window.__ARTIFACT){
   const d=document.createElement('div');d.id='phone';document.body.appendChild(d);
   const wait=document.createElement('div');wait.className='wait';wait.textContent='Conectando con la tele…';document.body.appendChild(wait);
   if(!window.crypto||!crypto.subtle){wait.textContent='Este navegador no permite la conexión cifrada. Abre el enlace en Chrome o Safari actualizados.';return;}
-  net=window.Net.phone(m[1],v=>{if(!pad)pad=window.Pad.create(d,c=>net.send(c),false);wait.style.display='none';pad.update(v);},s=>{if(s==='nocrypto')wait.textContent='La dirección de la sala no es válida. Vuelve a escanear el QR.';});
+  net=window.Net.phone(m[1],v=>{if(!pad)pad=window.Pad.create(d,c=>net.send(c),false);wait.style.display='none';pad.update(v);fin=v.phase==='over'&&v.seat>=0;},s=>{if(s==='nocrypto')wait.textContent='La dirección de la sala no es válida. Vuelve a escanear el QR.';});
+  let fin=false;window.IDEAS.movil({juego:'Rumi',fin:()=>fin,envia:t=>net.send({k:'idea',t}),rapidas:window.RAPIDAS_RUMI});
   setInterval(()=>{const q=net.quiet()>10000;wait.style.display=q||!pad?'':'none';if(q)wait.textContent='Buscando la tele… Comprueba que sigue abierta y que tienes internet.';wait.classList.toggle('thin',!!pad);},1000);
   let wake=null;const lock=()=>{if(navigator.wakeLock&&!document.hidden)navigator.wakeLock.request('screen').then(w=>wake=w).catch(()=>{});};document.addEventListener('pointerdown',()=>{if(!wake||wake.released)lock();});
   window.__test={pad:()=>pad,net:()=>net};
@@ -36,7 +37,7 @@ const B=window.__BUILD;
 if(B&&!window.__ARTIFACT&&/^https?:/.test(location.protocol)){
   let want=null;
   const go=()=>{if(!want)return;
-    const calm=pad?!pad.myTurn()&&!pad.busy():net?true:window.TV.calm();
+    const calm=window.IDEAS.abierta?false:pad?!pad.myTurn()&&!pad.busy():net?true:window.TV.calm();
     if(!calm)return;
     if(!pad&&!net&&window.TV.active()){window.TV.save();sess('rumi-auto','1');}
     const q=new URLSearchParams(location.search);q.set('v',want);want=null;location.replace(location.pathname+'?'+q.toString()+location.hash);};

@@ -184,7 +184,7 @@ body.haslocal .game{height:38vh}body.haslocal .banner{bottom:auto;top:7vh}body.h
 }
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important}}
 </style></head><body>
-<script>window.__BUILD="2b94d145";window.__SFX={"bad": "a/5273dec8e110.mp3", "draw": "a/2ad2934d3d17.mp3", "good": "a/f9f0d36c5ae7.mp3", "note": "a/9004b330b06d.mp3", "place": "a/b8893c21416d.mp3", "place2": "a/c3f419cb0850.mp3", "pop": "a/0c962c157705.mp3", "slide": "a/1e70ea80bbe9.mp3", "tap": "a/596843b544bb.mp3", "turn": "a/8506fb4db512.mp3", "win": "a/2008fed1e1aa.mp3"};</script>
+<script>window.__BUILD="c0709ed9";window.__SFX={"bad": "a/5273dec8e110.mp3", "draw": "a/2ad2934d3d17.mp3", "good": "a/f9f0d36c5ae7.mp3", "note": "a/9004b330b06d.mp3", "place": "a/b8893c21416d.mp3", "place2": "a/c3f419cb0850.mp3", "pop": "a/0c962c157705.mp3", "slide": "a/1e70ea80bbe9.mp3", "tap": "a/596843b544bb.mp3", "turn": "a/8506fb4db512.mp3", "win": "a/2008fed1e1aa.mp3"};</script>
 <script id="src-engine">
 /* Motor de reglas de Rumi. Sin DOM: se usa en la tele, en el móvil, en el hilo de los bots y en las pruebas. */
 (function(root){
@@ -3025,6 +3025,72 @@ document.addEventListener('touchend',()=>A.unlock(),{capture:true});
 
 </script>
 <script>
+/* ===== IDEAS: sugerencias de los jugadores al acabar la partida (igual en todos los juegos) =====
+   Al salir de la pantalla final, la tele pregunta si alguien tiene una idea; se puede saltar. Los móviles la mandan escrita.
+   Se guardan en este navegador (localStorage, clave «juegos-ideas»), común a todos los juegos de la misma web, y se leen en
+   la página de inicio. No salen de aquí si nadie las comparte.
+     IDEAS.tele({juego, fin, salir, nombre, moviles, rapidas})   fin(): identificador de la partida acabada, o algo falso
+     IDEAS.movil({juego, fin, envia, rapidas})                    envia(texto): se la manda a la tele
+     IDEAS.recibe(juego, texto, quien)                            la tele guarda lo que llega de un móvil
+     IDEAS.ver()                                                  la lista entera, para copiarla, compartirla o borrarla */
+window.IDEAS=window.IDEAS||(()=>{
+  const K='juegos-ideas',MAX=300,LARGO=400;let mem=null,abierta=null,cuenta={},ultima=null,llegadas=[];
+  const lee=()=>{try{const l=JSON.parse(localStorage.getItem(K)||'[]');if(Array.isArray(l))return l.filter(x=>x&&typeof x.t==='string');}catch(e){}return mem||[];};
+  const pon=l=>{mem=l;try{localStorage.setItem(K,JSON.stringify(l));}catch(e){}};
+  const limpia=t=>String(t==null?'':t).replace(/[\u0000-\u001f\u007f]+/g,' ').replace(/\s+/g,' ').trim().slice(0,LARGO);
+  function guarda(juego,texto,quien){const t=limpia(texto);if(!t)return false;const l=lee(),q=limpia(quien).slice(0,24),j=limpia(juego).slice(0,40);
+    if(l.slice(-12).some(x=>x.j===j&&x.t===t&&x.q===q))return false;l.push({j,t,q,f:Date.now()});pon(l.slice(-MAX));if(abierta&&abierta.nueva)abierta.nueva({j,t,q});return true;}
+  /* de un móvil: como mucho ocho por partida y persona */
+  function recibe(juego,texto,quien,partida){if(partida!==ultima){ultima=partida;cuenta={};llegadas=[];}const c=String(quien);if((cuenta[c]=(cuenta[c]||0)+1)>8)return false;const ok=typeof texto==='string'&&guarda(juego,texto,quien);if(ok)llegadas.push({t:limpia(texto),q:limpia(quien).slice(0,24)});if(ok&&!abierta)aviso('💡 '+limpia(quien||'Alguien').slice(0,24)+' ha dejado una idea');return ok;}
+  const texto=()=>{const G={};lee().forEach(x=>(G[x.j]=G[x.j]||[]).push(x));return Object.keys(G).map(j=>j+':\n'+G[j].map(x=>'- '+x.t+(x.q?' ('+x.q+')':'')).join('\n')).join('\n\n');};
+  const CSS=`.idj,.idj *{box-sizing:border-box}.idj{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(6,10,22,.82);color:#eef3ff;font-family:inherit;text-align:left;text-transform:none;letter-spacing:normal;-webkit-user-select:auto;user-select:auto}
+.idj .ic{width:min(100%,clamp(340px,62vw,980px));max-height:100%;overflow:auto;background:#14203a;border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:clamp(16px,2.4vw,34px);box-shadow:0 24px 70px rgba(0,0,0,.55);font-size:clamp(16px,1.55vw,26px);line-height:1.35}
+.idj h2{margin:0 0 .25em;font-size:1.75em;line-height:1.1;color:#ffd36b;font-weight:800}.idj p{margin:.2em 0 .8em;color:#c3cfe8}
+.idj textarea,.idj input{width:100%;font:inherit;font-size:max(16px,1em);color:#0d1526;background:#f6f8ff;border:3px solid transparent;border-radius:12px;padding:.55em .7em;resize:none;display:block;-webkit-user-select:text;user-select:text}.idj textarea:focus,.idj input:focus{outline:0;border-color:#ffd36b}
+.idj .ir{display:flex;flex-wrap:wrap;gap:.5em;margin:.7em 0}.idj button{font:inherit;font-weight:700;color:#eef3ff;background:#2a3b62;border:0;border-radius:12px;padding:.55em 1em;min-height:44px;cursor:pointer}.idj button:focus-visible{outline:3px solid #ffd36b;outline-offset:2px}.idj button:disabled{opacity:.45;cursor:default}
+.idj .ch button{font-weight:600;font-size:.86em;background:rgba(255,255,255,.1);border-radius:999px;padding:.4em .95em}.idj .pr{background:#ffc93c;color:#1a1405}.idj .fi{margin-left:auto}
+.idj ul{list-style:none;margin:.6em 0 0;padding:0}.idj li{background:rgba(255,255,255,.07);border-radius:10px;padding:.45em .75em;margin:.35em 0;overflow-wrap:anywhere;display:flex;gap:.7em;align-items:baseline}.idj li span{flex:1}.idj li small{color:#a9b8d6;white-space:nowrap}.idj li button{min-height:0;padding:.1em .55em;background:none;color:#a9b8d6}.idj h3{margin:1em 0 .2em;font-size:1em;color:#ffd36b}.idj .no{font-size:.8em;margin:.7em 0 0}
+.idb{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:2147482000;display:flex;gap:8px;align-items:center;background:#14203a;color:#eef3ff;border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:8px 8px 8px 14px;box-shadow:0 10px 34px rgba(0,0,0,.5);font:600 16px/1.25 system-ui,sans-serif}.idb span{flex:1}.idb button{font:inherit;font-weight:700;border:0;border-radius:11px;min-height:44px;padding:0 14px;background:#ffc93c;color:#1a1405}.idb .x{background:none;color:#a9b8d6;padding:0 10px}
+.ida{position:fixed;left:50%;top:14%;transform:translateX(-50%);z-index:2147483001;background:#14203a;color:#eef3ff;border:1px solid #ffd36b;border-radius:14px;padding:.55em 1em;font:700 clamp(16px,1.7vw,28px)/1.2 system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.5);pointer-events:none}`;
+  const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;},boton=(x,f,c)=>{const b=el('button',c,x);b.type='button';b.onclick=f;return b;};
+  const sitio=()=>{const f=document.fullscreenElement;return f&&f!==document.documentElement?f:document.body;};
+  function estilo(){if(!document.getElementById('idj-css')){const s=el('style');s.id='idj-css';s.textContent=CSS;document.head.appendChild(s);}}
+  function aviso(t){estilo();const d=el('div','ida',t);d.setAttribute('role','status');sitio().appendChild(d);setTimeout(()=>d.remove(),2600);}
+  /* tapa la pantalla; ni los toques ni las teclas llegan al juego de debajo */
+  function capa(titulo,cerrar){estilo();document.querySelectorAll('.ida').forEach(x=>x.remove());if(abierta)abierta.quita();const antes=document.activeElement,o=el('div','idj'),c=el('div','ic');o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label',titulo);c.appendChild(el('h2','',titulo));o.appendChild(c);
+    ['click','mousedown','mouseup','pointerdown','pointerup','touchstart','touchend','wheel','keyup','keypress','input','change'].forEach(e=>o.addEventListener(e,x=>x.stopPropagation(),{passive:true}));
+    const tecla=x=>{if(!o.isConnected)return;if(x.key==='Escape'){x.preventDefault();x.stopImmediatePropagation();cerrar();return;}if(!o.contains(x.target)){x.stopImmediatePropagation();if(x.key==='Tab')x.preventDefault();const f=o.querySelector('textarea,input,button');f&&f.focus();return;}if(x.key==='Tab'){const F=[...o.querySelectorAll('textarea,input,button:not(:disabled)')],a=F[0],z=F[F.length-1];if(x.shiftKey&&x.target===a){x.preventDefault();z.focus();}else if(!x.shiftKey&&x.target===z){x.preventDefault();a.focus();}}x.stopImmediatePropagation();if(x.key==='Enter'&&x.target.tagName==='TEXTAREA'&&!x.shiftKey){x.preventDefault();if(o.enter)o.enter();}};
+    window.addEventListener('keydown',tecla,true);const a=abierta={o,c,quita(){window.removeEventListener('keydown',tecla,true);o.remove();if(abierta===a)abierta=null;try{antes&&antes.isConnected&&antes.focus&&antes.focus({preventScroll:true});}catch(e){}}};sitio().appendChild(o);return a;}
+  const RAP=['Partidas más cortas','Más mapas o modos','Reglas más claras','Bots más listos','Mejor sonido'];
+  function campo(a,rapidas,manda){const t=el('textarea');t.rows=2;t.maxLength=LARGO;t.placeholder='Escribe aquí la idea';t.setAttribute('aria-label','Tu idea');a.c.appendChild(t);
+    const ch=el('div','ir ch');(rapidas||RAP).forEach(r=>ch.appendChild(boton(r,()=>{t.value=(t.value.trim()?t.value.trim().replace(/[.,;]?$/,'. '):'')+r;t.dispatchEvent(new Event('input'));t.focus();})));a.c.appendChild(ch);
+    const f=()=>{const v=limpia(t.value);if(!v){t.focus();return;}if(manda(v)!==false){t.value='';mira();}},b=boton('Enviar idea',f,'pr'),mira=()=>{b.disabled=!limpia(t.value);};t.addEventListener('input',mira);mira();a.o.enter=f;return {t,b};}
+  /** Pantalla de la tele. `sigue` se llama siempre al cerrarla. */
+  function pregunta(o,sigue){let n=0;const fin=()=>{if(!a.o.isConnected)return;a.quita();sigue&&sigue();},a=capa('💡 ¿Alguna idea para '+o.juego+'?',fin),m=o.moviles?o.moviles():0;
+    a.c.appendChild(el('p','',m?'Qué cambiaríais o qué le añadiríais. Escribidla en el móvil o aquí.':'Qué cambiaríais o qué le añadiríais.'));const q=el('input');q.maxLength=24;q.placeholder='Tu nombre (opcional)';q.setAttribute('aria-label','Tu nombre, opcional');
+    const {t,b}=campo(a,o.rapidas,v=>guarda(o.juego,v,q.value)),s=boton('Saltar ▶',fin,'fi'),r=el('div','ir'),u=el('ul');q.style.flex='1 1 9em';q.style.width='auto';r.append(q,b,s);a.c.append(r,u);
+    a.nueva=x=>{n++;L.textContent='Ver todas ('+lee().length+')';s.textContent='Seguir ▶';const l=el('li');l.appendChild(el('span','','✅ '+x.t));if(x.q)l.appendChild(el('small','',x.q));u.prepend(l);};
+    const no=el('p','no','Se guardan solo en este navegador. ');const L=boton('Ver todas ('+lee().length+')',()=>{a.quita();ver(sigue);});L.style.cssText='min-height:0;padding:.2em .7em;font-size:.95em';no.appendChild(L);a.c.appendChild(no);if(o.fin&&o.fin()===ultima)llegadas.forEach(a.nueva);if(!m)t.focus({preventScroll:true});else s.focus({preventScroll:true});return a;}
+  /** Lista con todas las ideas guardadas. */
+  function ver(alCerrar){const fin=()=>{if(!a.o.isConnected)return;a.quita();alCerrar&&alCerrar();},a=capa('💡 Ideas guardadas',fin),l=lee();
+    if(!l.length)a.c.appendChild(el('p','','Todavía no hay ninguna. Al acabar una partida, cada juego pregunta si alguien tiene una.'));
+    const G={};l.forEach(x=>(G[x.j]=G[x.j]||[]).push(x));const bo=el('div','ir');
+    if(l.length){const c=boton('📋 Copiar todas',async()=>{const t=texto();let ok=false;try{await navigator.clipboard.writeText(t);ok=true;}catch(e){const x=el('textarea');x.value=t;a.c.appendChild(x);x.select();try{ok=document.execCommand('copy');}catch(z){}if(ok)x.remove();else x.rows=6;}c.textContent=ok?'✅ Copiadas':'Cópialas de abajo';},'pr');bo.appendChild(c);
+      if(navigator.share)bo.appendChild(boton('📤 Compartir',()=>{navigator.share({title:'Ideas para los juegos',text:texto()}).catch(()=>{});}));
+      let seguro=false;const d=boton('🗑 Borrar todas',()=>{if(!seguro){seguro=true;d.textContent='¿Seguro? Pulsa otra vez';return;}pon([]);a.quita();ver(alCerrar);});bo.appendChild(d);}
+    bo.appendChild(boton('Cerrar',fin,'fi'));a.c.appendChild(bo);
+    Object.keys(G).forEach(j=>{a.c.appendChild(el('h3','',j));const u=el('ul');G[j].slice().reverse().forEach(x=>{const li=el('li');li.appendChild(el('span','',x.t));li.appendChild(el('small','',[x.q,new Date(x.f).toLocaleDateString('es-ES',{day:'numeric',month:'short'})].filter(Boolean).join(' · ')));const b=boton('✕',()=>{pon(lee().filter(y=>!(y.f===x.f&&y.t===x.t&&y.j===x.j)));li.remove();});b.setAttribute('aria-label','Borrar esta idea');li.appendChild(b);u.appendChild(li);});a.c.appendChild(u);});const p=bo.querySelector('button');p&&p.focus({preventScroll:true});return a;}
+  /** Tele: al pulsar un botón que sale de la pantalla final, pregunta antes, una vez por partida. */
+  function tele(o){let hecha=null;document.addEventListener('click',e=>{if(!e.isTrusted&&!window.__ideasPrueba)return;const b=e.target.closest&&e.target.closest(o.salir);if(!b||abierta)return;const id=o.fin();if(!id||id===hecha)return;hecha=id;e.preventDefault();e.stopImmediatePropagation();const vuelve=o.vuelve?o.vuelve(b):null;const a=pregunta(o,()=>{const x=b.isConnected?b:vuelve&&document.querySelector(vuelve);if(x)x.click();});const t=setInterval(()=>{if(!a.o.isConnected)clearInterval(t);else if(o.fin()!==id){clearInterval(t);a.quita();}},400);/* si el anfitrión empieza otra desde su móvil, se quita sola */},true);}
+  /** Móvil: al acabar la partida, una barra abajo que se puede cerrar; si se toca, se escribe la idea. */
+  function movil(o){let hecha=null,barra=null;const quita=()=>{if(barra){barra.remove();barra=null;}};
+    const escribe=()=>{quita();const a=capa('💡 ¿Alguna idea?',()=>a.quita());a.c.appendChild(el('p','','Qué cambiarías o qué le añadirías a '+o.juego+'. Le llega a la tele.'));const {t,b}=campo(a,o.rapidas,v=>{o.envia(v);a.quita();aviso('💡 Enviada. ¡Gracias!');}),r=el('div','ir');r.append(b,boton('Ahora no',()=>a.quita(),'fi'));a.c.appendChild(r);t.focus();};
+    setInterval(()=>{const id=o.fin();if(!id){quita();if(!abierta)hecha=null;return;}if(id===hecha)return;hecha=id;setTimeout(()=>{if(o.fin()!==id||barra||abierta)return;estilo();barra=el('div','idb');barra.append(el('span','','💡 ¿Una idea para mejorar el juego?'),boton('Escribir',escribe));const x=boton('✕',quita,'x');x.setAttribute('aria-label','Ahora no');barra.appendChild(x);document.body.appendChild(barra);},window.__ideasPrueba?0:2500);},window.__ideasPrueba?60:700);}
+  return {tele,movil,recibe,guarda,pregunta,ver,lee,texto,limpia,get abierta(){return !!abierta;}};
+})();
+
+</script>
+<script>
 (function(){
 'use strict';
 const E=window.Engine;
@@ -3096,6 +3162,7 @@ const seatOf=pid=>seats.findIndex(s=>s.pid===pid);
 const online=i=>{const s=seats[i];return !!s&&(!!s.bot||s.local||(net&&s.pid&&net.online(s.pid)));};
 
 /* ---------- vista de cada jugador ---------- */
+const RAPIDAS=window.RAPIDAS_RUMI=['Fichas más grandes','Más pistas','Partidas más cortas','Nuevas reglas','Bots más listos'];
 function view(i,pid){
   const v={seat:i,opts,cb:prefs.cb};
   if(!G){const sv=i<0&&pid&&loadSave();if(sv&&sv.seats.some(s=>s.pid===pid)){v.phase='paused';v.seats=[];return v;}v.phase='lobby';v.seats=seats.map((s,k)=>({name:s.name,color:s.color,bot:s.bot,free:!s.bot&&!s.local&&!online(k)}));return v;}
@@ -3129,6 +3196,7 @@ function cmd(i,c,pid){
   if(i<0)return;
   if(c.k==='leave'){if(!G){seats.splice(i,1);changed();}return;}
   if(c.k==='emoji'){emoji(i,c.e);return;}
+  if(c.k==='idea'){if(G&&G.phase==='over')window.IDEAS.recibe('Rumi',c.t,G.players[i].name,G);return;}
   if(c.k==='color'){if(!G&&COLORS[c.c]&&!seats.some(s=>s.color===c.c)){seats[i].color=c.c;changed();}return;}
   if(!G)return;
   if(c.k==='rack'){if(c.seq>(draftSeq[i]||0)&&E.setRack(G,i,c.rack)){draftSeq[i]=c.seq;save();broadcast();}else if(c.seq>(draftSeq[i]||0)){draftSeq[i]=c.seq;broadcast();}return;}
@@ -3375,6 +3443,7 @@ function init(){
   document.body.classList.add('istv');
   const d=document.createElement('div');d.id='tv';document.body.appendChild(d);
   document.addEventListener('click',onClick);
+  window.IDEAS.tele({juego:'Rumi',fin:()=>G&&G.phase==='over'&&G,salir:'[data-a="again"],[data-a="menu"]',vuelve:b=>'[data-a="'+b.dataset.a+'"]',moviles:()=>net?net.pids().filter(p=>net.online(p)).length:0,rapidas:RAPIDAS});
   if(!ART&&window.crypto&&crypto.subtle){
     net=window.Net.host((pid,c,back)=>{const i=seatOf(pid);
       if(c.k==='hi'||c.k==='ping'){net.send(pid,view(i,pid));if(back){render();}return;}
@@ -3389,7 +3458,7 @@ function init(){
   window.__test={state:()=>G,seats:()=>seats,opts,addSeat,start,go,resume,render,cmd,view,net:()=>net,join:()=>joinURL(),finishTurn,save,nextRound};
 }
 /* momento tranquilo para recargar una versión nueva: sin acciones a medias */
-const calm=()=>!G||G.phase==='over'||G.phase==='roundEnd'||(G.phase==='turn'&&!G.draft.dirty&&!modal&&!localPad&&Date.now()>hl.until-4000);
+const calm=()=>!window.IDEAS.abierta&&(!G||G.phase==='over'||G.phase==='roundEnd'||(G.phase==='turn'&&!G.draft.dirty&&!modal&&!localPad&&Date.now()>hl.until-4000));
 window.TV={refresh:()=>render(),init,calm,save,resume,hasSave:()=>!!loadSave(),active:()=>!!G,toast};
 })();
 
@@ -3661,7 +3730,8 @@ if(m&&!window.__ARTIFACT){
   const d=document.createElement('div');d.id='phone';document.body.appendChild(d);
   const wait=document.createElement('div');wait.className='wait';wait.textContent='Conectando con la tele…';document.body.appendChild(wait);
   if(!window.crypto||!crypto.subtle){wait.textContent='Este navegador no permite la conexión cifrada. Abre el enlace en Chrome o Safari actualizados.';return;}
-  net=window.Net.phone(m[1],v=>{if(!pad)pad=window.Pad.create(d,c=>net.send(c),false);wait.style.display='none';pad.update(v);},s=>{if(s==='nocrypto')wait.textContent='La dirección de la sala no es válida. Vuelve a escanear el QR.';});
+  net=window.Net.phone(m[1],v=>{if(!pad)pad=window.Pad.create(d,c=>net.send(c),false);wait.style.display='none';pad.update(v);fin=v.phase==='over'&&v.seat>=0;},s=>{if(s==='nocrypto')wait.textContent='La dirección de la sala no es válida. Vuelve a escanear el QR.';});
+  let fin=false;window.IDEAS.movil({juego:'Rumi',fin:()=>fin,envia:t=>net.send({k:'idea',t}),rapidas:window.RAPIDAS_RUMI});
   setInterval(()=>{const q=net.quiet()>10000;wait.style.display=q||!pad?'':'none';if(q)wait.textContent='Buscando la tele… Comprueba que sigue abierta y que tienes internet.';wait.classList.toggle('thin',!!pad);},1000);
   let wake=null;const lock=()=>{if(navigator.wakeLock&&!document.hidden)navigator.wakeLock.request('screen').then(w=>wake=w).catch(()=>{});};document.addEventListener('pointerdown',()=>{if(!wake||wake.released)lock();});
   window.__test={pad:()=>pad,net:()=>net};
@@ -3687,7 +3757,7 @@ const B=window.__BUILD;
 if(B&&!window.__ARTIFACT&&/^https?:/.test(location.protocol)){
   let want=null;
   const go=()=>{if(!want)return;
-    const calm=pad?!pad.myTurn()&&!pad.busy():net?true:window.TV.calm();
+    const calm=window.IDEAS.abierta?false:pad?!pad.myTurn()&&!pad.busy():net?true:window.TV.calm();
     if(!calm)return;
     if(!pad&&!net&&window.TV.active()){window.TV.save();sess('rumi-auto','1');}
     const q=new URLSearchParams(location.search);q.set('v',want);want=null;location.replace(location.pathname+'?'+q.toString()+location.hash);};
